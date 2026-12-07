@@ -1,0 +1,2831 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "testeMobile API",
+        "description": "API do candidato do teste AvaliaÃ§Ã£o GestÃ£o de Vendas.",
+        "version": "v1"
+    },
+    "paths": {
+        "/api/v1/candidate/customers": {
+            "get": {
+                "tags": [
+                    "Customers"
+                ],
+                "summary": "Lista os clientes do candidato",
+                "description": "SÃ³ os clientes ativos do candidato dono da chave, do mais novo para o mais antigo.",
+                "operationId": "listCustomers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Parte da razÃ£o social",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 150
+                        }
+                    },
+                    {
+                        "name": "document",
+                        "in": "query",
+                        "description": "CNPJ completo, com ou sem mÃ¡scara",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "state",
+                        "in": "query",
+                        "description": "Sigla da UF",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PÃ¡gina de clientes",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Clientes obtidos com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomerResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/ApiPaginationMeta"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ParÃ¢metro invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Customers"
+                ],
+                "summary": "Cadastra um cliente (pessoa jurÃ­dica) do candidato",
+                "description": "O CNPJ Ã© Ãºnico entre os clientes ativos do mesmo candidato.",
+                "operationId": "storeCustomer",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCustomerRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Cliente cadastrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cliente cadastrado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E25 â€” CNPJ jÃ¡ usado por outro cliente do candidato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/candidate/customers/{uuid}": {
+            "get": {
+                "tags": [
+                    "Customers"
+                ],
+                "summary": "Consulta um cliente do candidato",
+                "operationId": "showCustomer",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cliente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cliente encontrado."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E26 â€” Cliente nÃ£o encontrado (inexistente, excluÃ­do, de outro candidato ou uuid mal formado)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Customers"
+                ],
+                "summary": "Edita um cliente do candidato",
+                "description": "Corpo completo, com as mesmas regras do cadastro. Telefone ausente ou null apaga o telefone.",
+                "operationId": "updateCustomer",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCustomerRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Cliente atualizado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cliente atualizado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CustomerResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E26 â€” Cliente nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E25 â€” CNPJ jÃ¡ usado por outro cliente do candidato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Customers"
+                ],
+                "summary": "Exclui um cliente do candidato",
+                "description": "ExclusÃ£o lÃ³gica: libera o CNPJ para outro cadastro.",
+                "operationId": "deleteCustomer",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Cliente excluÃ­do (data null)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cliente excluÃ­do com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "example": null
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E26 â€” Cliente nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/orders": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Lista os pedidos",
+                "description": "O vendedor vÃª sÃ³ os prÃ³prios pedidos; o admin vÃª todos os do candidato. Mais novos primeiro, sem os itens.",
+                "operationId": "listOrders",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filtra por draft, sent ou invoiced",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "draft",
+                                "sent",
+                                "invoiced"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "customer_uuid",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PÃ¡gina de pedidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pedidos obtidos com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/OrderSummaryResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/ApiPaginationMeta"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ParÃ¢metro invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Cria um pedido em rascunho",
+                "description": "Cada item guarda o nome e o preÃ§o do produto no momento da criaÃ§Ã£o.",
+                "operationId": "storeOrder",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreOrderRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pedido criado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pedido criado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/OrderResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou, cliente ou produto invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "E37 â€” Mais de 60 criaÃ§Ãµes por minuto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/orders/{uuid}": {
+            "get": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Consulta um pedido com os itens",
+                "operationId": "showOrder",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pedido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pedido encontrado."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/OrderResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E33 â€” Pedido nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Edita um pedido em rascunho",
+                "description": "Substitui cliente, observaÃ§Ã£o e itens (com o preÃ§o atual). Exige a versÃ£o lida.",
+                "operationId": "updateOrder",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOrderRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pedido atualizado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pedido atualizado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/OrderResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E33 â€” Pedido nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E34 â€” Status nÃ£o permite / E35 â€” VersÃ£o desatualizada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou, cliente ou produto invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Exclui um pedido em rascunho",
+                "description": "ExclusÃ£o lÃ³gica; exige a versÃ£o lida no corpo.",
+                "operationId": "deleteOrder",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeleteOrderRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pedido excluÃ­do (data null)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Pedido excluÃ­do com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "example": null
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E33 â€” Pedido nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E34 â€” Status nÃ£o permite / E35 â€” VersÃ£o desatualizada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/orders/{uuid}/status": {
+            "patch": {
+                "tags": [
+                    "Orders"
+                ],
+                "summary": "Muda o status do pedido",
+                "description": "draft â†’ sent (dono ou admin); sent â†’ invoiced (sÃ³ admin). Exige a versÃ£o lida.",
+                "operationId": "changeOrderStatus",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeOrderStatusRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status atualizado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Status do pedido atualizado."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/OrderResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "E36 â€” SÃ³ o administrador pode faturar",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E33 â€” Pedido nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E34 â€” TransiÃ§Ã£o proibida / E35 â€” VersÃ£o desatualizada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/candidate/products": {
+            "get": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Lista os produtos do candidato",
+                "description": "SÃ³ os produtos nÃ£o excluÃ­dos do candidato dono da chave, em ordem de nome.",
+                "operationId": "listProducts",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Parte do nome ou do sku",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 150
+                        }
+                    },
+                    {
+                        "name": "active",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PÃ¡gina de produtos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produtos obtidos com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ProductResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/ApiPaginationMeta"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ParÃ¢metro invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Cadastra um produto do candidato",
+                "description": "O sku Ã© Ãºnico entre os produtos ativos do mesmo candidato, sem diferenciar maiÃºscula de minÃºscula.",
+                "operationId": "storeProduct",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreProductRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Produto cadastrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produto cadastrado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProductResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E31 â€” Sku jÃ¡ usado por outro produto do candidato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/candidate/products/{uuid}": {
+            "get": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Consulta um produto do candidato",
+                "operationId": "showProduct",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produto",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produto encontrado."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProductResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E32 â€” Produto nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Edita um produto do candidato",
+                "description": "Corpo completo, com as mesmas regras do cadastro; active ausente volta a true. Pedidos jÃ¡ gravados nÃ£o mudam.",
+                "operationId": "updateProduct",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreProductRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Produto atualizado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produto atualizado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/ProductResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E32 â€” Produto nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E31 â€” Sku jÃ¡ usado por outro produto do candidato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Products"
+                ],
+                "summary": "Exclui um produto do candidato",
+                "description": "ExclusÃ£o lÃ³gica: libera o sku e tira o produto de pedidos novos; pedidos antigos continuam com ele.",
+                "operationId": "deleteProduct",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produto excluÃ­do (data null)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Produto excluÃ­do com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "example": null
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E32 â€” Produto nÃ£o encontrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/candidate": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Dados do candidato dono da chave",
+                "operationId": "showCandidate",
+                "responses": {
+                    "200": {
+                        "description": "Candidato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Candidato encontrado."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CandidateResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/candidate/key": {
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Emite a chave X-Api-Key do candidato ou devolve a jÃ¡ emitida",
+                "description": "Troca o CPF e a senha recebida por e-mail por uma chave vÃ¡lida por 5 dias. A chave Ã© gerada uma Ãºnica vez: enquanto estiver ativa, novos pedidos devolvem a mesma chave (200).",
+                "operationId": "issueCandidateKey",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IssueCandidateKeyRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Chave emitida (primeira vez)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Chave emitida com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CandidateKeyResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "200": {
+                        "description": "Chave jÃ¡ emitida e ativa: devolve a mesma chave",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Chave jÃ¡ emitida e ativa."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CandidateKeyResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E13 â€” CPF ou senha invÃ¡lidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "E15 â€” Candidato encerrado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E22 â€” Chave jÃ¡ gerada e que nÃ£o estÃ¡ mais ativa (vencida, expirada ou revogada)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "E17 â€” Muitas tentativas (5 por minuto por IP)",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos atÃ© liberar",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/candidate/users": {
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Cadastra um usuÃ¡rio (admin ou vendedor) do candidato",
+                "description": "O e-mail Ã© Ãºnico entre os usuÃ¡rios ativos do mesmo candidato. A senha nunca volta em nenhuma resposta.",
+                "operationId": "storeCandidateUser",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCandidateUserRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "UsuÃ¡rio criado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 201
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "UsuÃ¡rio criado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CandidateUserResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "E18 â€” E-mail jÃ¡ usado por outro usuÃ¡rio do candidato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "E20 â€” Muitas tentativas (30 por minuto por chave)",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos atÃ© liberar",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Lista os usuÃ¡rios do candidato",
+                "description": "SÃ³ os usuÃ¡rios ativos do candidato dono da chave, do mais novo para o mais antigo.",
+                "operationId": "listCandidateUsers",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 15
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Filtra por admin ou seller",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "admin",
+                                "seller"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PÃ¡gina de usuÃ¡rios",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "UsuÃ¡rios obtidos com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CandidateUserResource"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/components/schemas/ApiPaginationMeta"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ParÃ¢metro invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/candidate/users/{uuid}": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Consulta um usuÃ¡rio do candidato",
+                "operationId": "showCandidateUser",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "UsuÃ¡rio",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "UsuÃ¡rio encontrado."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CandidateUserResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E19 â€” UsuÃ¡rio nÃ£o encontrado (inexistente, excluÃ­do, de outro candidato ou uuid mal formado)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Exclui um usuÃ¡rio do candidato",
+                "description": "Exige a chave do candidato e o Bearer de um admin do mesmo candidato, que nÃ£o pode excluir a si mesmo. ExclusÃ£o lÃ³gica: libera o e-mail para outro cadastro e apaga os tokens do usuÃ¡rio.",
+                "operationId": "deleteCandidateUser",
+                "parameters": [
+                    {
+                        "name": "uuid",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "UsuÃ¡rio excluÃ­do (data null)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "UsuÃ¡rio excluÃ­do com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "example": null
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida; E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "E41 â€” SÃ³ um administrador do candidato pode excluir; E42 â€” NÃ£o pode excluir o prÃ³prio usuÃ¡rio",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "E19 â€” UsuÃ¡rio nÃ£o encontrado (inexistente, jÃ¡ excluÃ­do, de outro candidato ou uuid mal formado)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": [],
+                        "Bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Login do usuÃ¡rio (admin ou vendedor) do candidato",
+                "description": "A X-Api-Key diz o candidato; o e-mail Ã© Ãºnico sÃ³ dentro dele. Devolve um token Bearer de 6 horas, sem renovaÃ§Ã£o.",
+                "operationId": "userLogin",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserLoginRequest"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login feito",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Login realizado com sucesso."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/UserTokenResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E16 â€” Chave X-Api-Key ausente ou invÃ¡lida Â· E27 â€” E-mail ou senha invÃ¡lidos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "E12 â€” ValidaÃ§Ã£o falhou",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiValidationError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "E30 â€” Muitas tentativas (10 por minuto por chave e e-mail)",
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos atÃ© liberar",
+                                "schema": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "X-Api-Key": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Logout do usuÃ¡rio",
+                "description": "Apaga sÃ³ o token usado na chamada.",
+                "operationId": "userLogout",
+                "responses": {
+                    "200": {
+                        "description": "Logout feito (data null)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logout realizado com sucesso."
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "nullable": true,
+                                            "example": null
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            }
+        },
+        "/api/v1/auth/me": {
+            "get": {
+                "tags": [
+                    "Users"
+                ],
+                "summary": "UsuÃ¡rio logado",
+                "operationId": "userMe",
+                "responses": {
+                    "200": {
+                        "description": "UsuÃ¡rio",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "status": {
+                                            "type": "integer",
+                                            "example": 200
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "UsuÃ¡rio autenticado."
+                                        },
+                                        "data": {
+                                            "$ref": "#/components/schemas/CandidateUserResource"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "E29 â€” Token de acesso ausente ou invÃ¡lido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "StoreCustomerRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "RazÃ£o social",
+                        "minLength": 2,
+                        "maxLength": 150,
+                        "example": "Mercado Bom PreÃ§o Ltda"
+                    },
+                    "document": {
+                        "type": "string",
+                        "description": "CNPJ numÃ©rico ou alfanumÃ©rico, com ou sem mÃ¡scara",
+                        "example": "11.222.333/0001-81"
+                    },
+                    "city": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 100,
+                        "example": "SÃ£o Paulo"
+                    },
+                    "state": {
+                        "type": "string",
+                        "description": "Sigla da UF",
+                        "example": "SP"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "10 ou 11 dÃ­gitos (DDD + nÃºmero), com ou sem mÃ¡scara",
+                        "nullable": true,
+                        "example": "(11) 98765-4321"
+                    }
+                },
+                "required": [
+                    "name",
+                    "document",
+                    "city",
+                    "state"
+                ]
+            },
+            "CustomerResource": {
+                "type": "object",
+                "description": "Cliente (pessoa jurÃ­dica)",
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Mercado Bom PreÃ§o Ltda"
+                    },
+                    "document": {
+                        "type": "string",
+                        "example": "11.222.333/0001-81"
+                    },
+                    "city": {
+                        "type": "string",
+                        "example": "SÃ£o Paulo"
+                    },
+                    "state": {
+                        "type": "string",
+                        "example": "SP"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "11987654321"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-03T14:30:00-03:00"
+                    }
+                }
+            },
+            "ChangeOrderStatusRequest": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "description": "Aceita sent ou invoiced",
+                        "enum": [
+                            "sent",
+                            "invoiced"
+                        ],
+                        "example": "sent"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 1
+                    }
+                },
+                "required": [
+                    "status",
+                    "version"
+                ]
+            },
+            "DeleteOrderRequest": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 1
+                    }
+                },
+                "required": [
+                    "version"
+                ]
+            },
+            "OrderItemInput": {
+                "type": "object",
+                "properties": {
+                    "product_uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9999,
+                        "example": 2
+                    }
+                },
+                "required": [
+                    "product_uuid",
+                    "quantity"
+                ]
+            },
+            "StoreOrderRequest": {
+                "type": "object",
+                "properties": {
+                    "customer_uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 1000,
+                        "example": "Entregar pela manhÃ£"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderItemInput"
+                        },
+                        "minItems": 1,
+                        "maxItems": 100
+                    }
+                },
+                "required": [
+                    "customer_uuid",
+                    "items"
+                ]
+            },
+            "StoreProductRequest": {
+                "type": "object",
+                "properties": {
+                    "sku": {
+                        "type": "string",
+                        "description": "Letras, nÃºmeros, \"-\", \"_\" e \".\"; gravado em maiÃºsculo",
+                        "maxLength": 40,
+                        "example": "CAFE-500"
+                    },
+                    "name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 150,
+                        "example": "CafÃ© Torrado 500g"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "description": "Aceita UN, BOX ou KG",
+                        "enum": [
+                            "UN",
+                            "BOX",
+                            "KG"
+                        ],
+                        "example": "UN"
+                    },
+                    "price": {
+                        "type": "number",
+                        "format": "decimal",
+                        "minimum": 0.01,
+                        "maximum": 99999999.99,
+                        "example": 18.9
+                    },
+                    "active": {
+                        "type": "boolean",
+                        "default": true
+                    }
+                },
+                "required": [
+                    "sku",
+                    "name",
+                    "unit",
+                    "price"
+                ]
+            },
+            "UpdateOrderRequest": {
+                "type": "object",
+                "properties": {
+                    "customer_uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "nullable": true,
+                        "maxLength": 1000
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OrderItemInput"
+                        },
+                        "minItems": 1,
+                        "maxItems": 100
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "VersÃ£o lida do pedido (lock otimista)",
+                        "minimum": 1,
+                        "example": 1
+                    }
+                },
+                "required": [
+                    "customer_uuid",
+                    "items",
+                    "version"
+                ]
+            },
+            "OrderItemResource": {
+                "type": "object",
+                "description": "Item do pedido, com o preÃ§o gravado na hora",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/OrderSummaryResource"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "product_uuid": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "product_name": {
+                                "type": "string",
+                                "example": "CafÃ©"
+                            },
+                            "quantity": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "unit_price": {
+                                "type": "string",
+                                "example": "18.90"
+                            },
+                            "total": {
+                                "type": "string",
+                                "example": "37.80"
+                            },
+                            "position": {
+                                "type": "integer",
+                                "example": 1
+                            }
+                        }
+                    }
+                ]
+            },
+            "OrderResource": {
+                "description": "Pedido completo, com os itens",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/OrderSummaryResource"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "items": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/OrderItemResource"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "OrderSummaryResource": {
+                "type": "object",
+                "description": "Pedido na listagem: sem itens, com o total",
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "draft, sent ou invoiced",
+                        "enum": [
+                            "draft",
+                            "sent",
+                            "invoiced"
+                        ]
+                    },
+                    "customer": {
+                        "type": "object",
+                        "properties": {
+                            "uuid": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Mercado Bom"
+                            },
+                            "document": {
+                                "type": "string",
+                                "example": "11.222.333/0001-81"
+                            }
+                        }
+                    },
+                    "seller": {
+                        "type": "object",
+                        "properties": {
+                            "uuid": {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Bia Vendedora"
+                            }
+                        }
+                    },
+                    "notes": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "total": {
+                        "type": "string",
+                        "example": "50.85"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-03T14:30:00-03:00"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-03T14:30:00-03:00"
+                    }
+                }
+            },
+            "ProductResource": {
+                "type": "object",
+                "description": "Produto; preÃ§o em texto com 2 casas",
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "sku": {
+                        "type": "string",
+                        "example": "CAFE-500"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "CafÃ© Torrado 500g"
+                    },
+                    "unit": {
+                        "type": "string",
+                        "description": "UN, BOX ou KG",
+                        "enum": [
+                            "UN",
+                            "BOX",
+                            "KG"
+                        ]
+                    },
+                    "price": {
+                        "type": "string",
+                        "example": "18.90"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-03T14:30:00-03:00"
+                    }
+                }
+            },
+            "IssueCandidateKeyRequest": {
+                "type": "object",
+                "description": "CPF e senha do candidato",
+                "properties": {
+                    "cpf": {
+                        "type": "string",
+                        "description": "Com ou sem mÃ¡scara",
+                        "maxLength": 14,
+                        "example": "123.456.789-09"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "Senha recebida por e-mail",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "cpf",
+                    "password"
+                ]
+            },
+            "StoreCandidateUserRequest": {
+                "type": "object",
+                "description": "Dados do novo usuÃ¡rio do candidato",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 150,
+                        "example": "Bia Vendedora"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254,
+                        "example": "bia@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "description": "8 a 72 caracteres e no mÃ¡ximo 72 bytes, com ao menos uma letra e um nÃºmero",
+                        "minLength": 8,
+                        "maxLength": 72
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "Aceita admin ou seller",
+                        "enum": [
+                            "admin",
+                            "seller"
+                        ],
+                        "example": "seller"
+                    }
+                },
+                "required": [
+                    "name",
+                    "email",
+                    "password",
+                    "type"
+                ]
+            },
+            "UserLoginRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 254,
+                        "example": "bia@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 72
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ]
+            },
+            "CandidateKeyResource": {
+                "type": "object",
+                "description": "Chave X-Api-Key emitida",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "description": "Valor do header X-Api-Key; devolvido igual enquanto a chave estiver ativa",
+                        "example": "1|Xy..."
+                    },
+                    "token_type": {
+                        "type": "string",
+                        "example": "X-Api-Key"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-07T14:30:00-03:00"
+                    }
+                }
+            },
+            "CandidateResource": {
+                "type": "object",
+                "description": "Dados do candidato dono da chave",
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "cpf": {
+                        "type": "string",
+                        "example": "***.***.789-09"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "active ou closed",
+                        "enum": [
+                            "active",
+                            "closed"
+                        ]
+                    },
+                    "key_expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-07T14:30:00-03:00"
+                    }
+                }
+            },
+            "CandidateUserResource": {
+                "type": "object",
+                "description": "UsuÃ¡rio do candidato",
+                "properties": {
+                    "uuid": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "admin ou seller",
+                        "enum": [
+                            "admin",
+                            "seller"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-02T14:30:00-03:00"
+                    }
+                }
+            },
+            "UserTokenResource": {
+                "type": "object",
+                "description": "Token de acesso e dados do usuÃ¡rio logado",
+                "properties": {
+                    "token_type": {
+                        "type": "string",
+                        "example": "Bearer"
+                    },
+                    "access_token": {
+                        "type": "string",
+                        "example": "12|Y2xpZW50ZS10b2tlbi1leGVtcGxv"
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-03T20:30:00-03:00"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/CandidateUserResource"
+                    }
+                }
+            },
+            "ApiError": {
+                "type": "object",
+                "description": "Erro da API: status Ã© o cÃ³digo HTTP",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "example": 404
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "nullable": true,
+                        "example": null
+                    }
+                }
+            },
+            "ApiValidationError": {
+                "type": "object",
+                "description": "ValidaÃ§Ã£o falhou (422): erros por campo",
+                "properties": {
+                    "status": {
+                        "type": "integer",
+                        "example": 422
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "errors": {
+                        "type": "object",
+                        "example": {
+                            "campo": [
+                                "mensagem"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ApiPaginationMeta": {
+                "type": "object",
+                "description": "Dados da paginaÃ§Ã£o da listagem",
+                "properties": {
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    }
+                }
+            }
+        },
+        "securitySchemes": {
+            "X-Api-Key": {
+                "type": "apiKey",
+                "description": "Chave do candidato (spec 003)",
+                "name": "X-Api-Key",
+                "in": "header"
+            },
+            "Bearer": {
+                "type": "http",
+                "description": "Token do usuÃ¡rio, 6 horas (spec 010)",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Users",
+            "description": "Candidato: emissÃ£o da chave X-Api-Key e dados do dono da chave"
+        },
+        {
+            "name": "Customers",
+            "description": "Clientes (pessoa jurÃ­dica) do candidato"
+        },
+        {
+            "name": "Orders",
+            "description": "Pedidos dos vendedores"
+        },
+        {
+            "name": "Products",
+            "description": "Produtos do candidato"
+        }
+    ]
+}
