@@ -111,25 +111,25 @@ implementação e confirme que falha.
 
 ### Testes da US2
 
-- [ ] T035 [P] [US2] Testar catálogo em `test/features/customers/catalog_repository_test.dart` (`R5: clientes e produtos são substituídos em transação`, `R5: produtos inativos ficam guardados`)
-- [ ] T036 [P] [US2] Testar a parte de leitura do `OrdersRepository` em `test/features/orders/orders_repository_read_test.dart` (`R5: página do servidor é gravada no banco`, `R5: refresh não sobrescreve pedido pending`, `R3: remove synced ausentes na janela da página`, `R5: nova versão do servidor marca itens para rebaixar`, `R5: detalhe grava itens e marca items_loaded`)
-- [ ] T037 [P] [US2] Testar `OrdersListNotifier` em `test/features/orders/orders_list_notifier_test.dart` (`R3: loadMore usa o banco antes da API`, `R3: para em last_page sem erro`, `R3: erro de página mantém os itens e permite tentar de novo`, `R3: lista vazia`, `R5: offline mostra pedidos salvos sem erro`)
+- [X] T035 [P] [US2] Testar catálogo em `test/features/customers/catalog_repository_test.dart` (`R5: clientes e produtos são substituídos em transação`, `R5: produtos inativos ficam guardados`)
+- [X] T036 [P] [US2] Testar a parte de leitura do `OrdersRepository` em `test/features/orders/orders_repository_read_test.dart` (`R5: página do servidor é gravada no banco`, `R5: refresh não sobrescreve pedido pending`, `R3: remove synced ausentes na janela da página`, `R5: nova versão do servidor marca itens para rebaixar`, `R5: detalhe grava itens e marca items_loaded`)
+- [X] T037 [P] [US2] Testar `OrdersListNotifier` em `test/features/orders/orders_list_notifier_test.dart` (`R3: loadMore usa o banco antes da API`, `R3: para em last_page sem erro`, `R3: erro de página mantém os itens e permite tentar de novo`, `R3: lista vazia`, `R5: offline mostra pedidos salvos sem erro`)
 
 ### Implementação da US2
 
-- [ ] T038 [P] [US2] Criar `Customer`, `CustomersApi` (todas as páginas, `per_page=100`) e `CustomersRepository` (substituição em transação, `watchAll`) em `lib/features/customers/domain/customer.dart`, `lib/features/customers/data/customers_api.dart` e `lib/features/customers/data/customers_repository.dart`
-- [ ] T039 [P] [US2] Criar `Product`, `ProductsApi` e `ProductsRepository` (preço → data-model.md `products.price_cents`; `watchActive` filtrando data-model.md `products.active`) em `lib/features/products/domain/product.dart`, `lib/features/products/data/products_api.dart` e `lib/features/products/data/products_repository.dart`
-- [ ] T040 [P] [US2] Criar domínio de pedidos (`Order` com `isTotalEstimated`, `OrderItem`, `OrderStatus` com rótulos pt-BR para data-model.md `orders.status`, `SyncStatus` para data-model.md `orders.sync_status`) em `lib/features/orders/domain/`
-- [ ] T041 [US2] Criar mappers `OrderSummaryResource`/`OrderResource` → companions e domínio (centavos, UTC, `customer`/`seller` desnormalizados) em `lib/features/orders/data/mappers.dart`
-- [ ] T042 [US2] Criar `OrdersApi.list(page, perPage)` e `OrdersApi.show(uuid)` em `lib/features/orders/data/orders_api.dart`
-- [ ] T043 [US2] Criar `OrdersDao` (`watchOrders(userUuid, limit)`, `countOrders`, `watchOrderWithItems(id)`, `upsertServerPage` com as regras de research.md §6, `saveServerOrderWithItems`) em `lib/features/orders/data/orders_dao.dart`
-- [ ] T044 [US2] Criar `OrdersRepository` (`fetchPage`, `refreshFirstPage`, `loadDetail`) e `ordersRepositoryProvider` em `lib/features/orders/data/orders_repository.dart`
-- [ ] T045 [US2] Criar `OrdersListNotifier` (itens do stream, limite crescente, próxima página, `hasMore`, `isLoadingMore`, erro de página, `refresh`) em `lib/features/orders/presentation/orders_list_notifier.dart`
-- [ ] T046 [P] [US2] Criar `SyncBadge` (Sincronizado, Pendente, Em conflito) em `lib/features/orders/presentation/widgets/sync_badge.dart`
-- [ ] T047 [US2] Criar `OrdersListPage` (scroll infinito, pull-to-refresh, carregando/erro com "Tentar de novo"/vazio com convite para criar, cliente, status, total com "estimado", data, badge) em `lib/features/orders/presentation/orders_list_page.dart`
-- [ ] T048 [US2] Criar `orderDetailProvider` e `OrderDetailPage` (itens, quantidades, preços, total, observação; baixa itens se online; aviso "conecte-se uma vez" se não houver itens offline) em `lib/features/orders/presentation/order_detail_page.dart`
-- [ ] T049 [US2] Criar `SyncQueueDao.countPendingForUser` em `lib/features/sync/data/sync_queue_dao.dart` e o "Sair" na AppBar da lista avisando quantas pendências existem (FR-028) em `lib/features/orders/presentation/orders_list_page.dart`
-- [ ] T050 [US2] Criar `SyncTrigger` inicial (após login e na abertura com conexão: catálogo + página 1) em `lib/features/sync/presentation/sync_trigger.dart` e registrá-lo em `lib/app.dart`
+- [X] T038 [P] [US2] Criar `Customer`, `CustomersApi` (todas as páginas, `per_page=100`) e `CustomersRepository` (substituição em transação, `watchAll`) em `lib/features/customers/domain/customer.dart`, `lib/features/customers/data/customers_api.dart` e `lib/features/customers/data/customers_repository.dart`
+- [X] T039 [P] [US2] Criar `Product`, `ProductsApi` e `ProductsRepository` (preço → data-model.md `products.price_cents`; `watchActive` filtrando data-model.md `products.active`) em `lib/features/products/domain/product.dart`, `lib/features/products/data/products_api.dart` e `lib/features/products/data/products_repository.dart`
+- [X] T040 [P] [US2] Criar domínio de pedidos (`Order` com `isTotalEstimated`, `OrderItem`, `OrderStatus` com rótulos pt-BR para data-model.md `orders.status`, `SyncStatus` para data-model.md `orders.sync_status`) em `lib/features/orders/domain/`
+- [X] T041 [US2] Criar mappers `OrderSummaryResource`/`OrderResource` → companions e domínio (centavos, UTC, `customer`/`seller` desnormalizados) em `lib/features/orders/data/mappers.dart`
+- [X] T042 [US2] Criar `OrdersApi.list(page, perPage)` e `OrdersApi.show(uuid)` em `lib/features/orders/data/orders_api.dart`
+- [X] T043 [US2] Criar `OrdersDao` (`watchOrders(userUuid, limit)`, `countOrders`, `watchOrderWithItems(id)`, `upsertServerPage` com as regras de research.md §6, `saveServerOrderWithItems`) em `lib/features/orders/data/orders_dao.dart`
+- [X] T044 [US2] Criar `OrdersRepository` (`fetchPage`, `refreshFirstPage`, `loadDetail`) e `ordersRepositoryProvider` em `lib/features/orders/data/orders_repository.dart`
+- [X] T045 [US2] Criar `OrdersListNotifier` (itens do stream, limite crescente, próxima página, `hasMore`, `isLoadingMore`, erro de página, `refresh`) em `lib/features/orders/presentation/orders_list_notifier.dart`
+- [X] T046 [P] [US2] Criar `SyncBadge` (Sincronizado, Pendente, Em conflito) em `lib/features/orders/presentation/widgets/sync_badge.dart`
+- [X] T047 [US2] Criar `OrdersListPage` (scroll infinito, pull-to-refresh, carregando/erro com "Tentar de novo"/vazio com convite para criar, cliente, status, total com "estimado", data, badge) em `lib/features/orders/presentation/orders_list_page.dart`
+- [X] T048 [US2] Criar `orderDetailProvider` e `OrderDetailPage` (itens, quantidades, preços, total, observação; baixa itens se online; aviso "conecte-se uma vez" se não houver itens offline) em `lib/features/orders/presentation/order_detail_page.dart`
+- [X] T049 [US2] Criar `SyncQueueDao.countPendingForUser` em `lib/features/sync/data/sync_queue_dao.dart` e o "Sair" na AppBar da lista avisando quantas pendências existem (FR-028) em `lib/features/orders/presentation/orders_list_page.dart`
+- [X] T050 [US2] Criar `SyncTrigger` inicial (após login e na abertura com conexão: catálogo + página 1) em `lib/features/sync/presentation/sync_trigger.dart` e registrá-lo em `lib/app.dart`
 
 **Checkpoint**: lista e detalhe funcionam offline; commit `feat: lista offline e catálogo`.
 

@@ -51,3 +51,11 @@ class SessionNotifier extends Notifier<SessionState> {
 final sessionProvider = NotifierProvider<SessionNotifier, SessionState>(
   SessionNotifier.new,
 );
+
+/// Usuário logado ou `null`.
+final currentUserProvider = Provider<AppUser?>(
+  (ref) => switch (ref.watch(sessionProvider)) {
+    Authenticated(:final user) => user,
+    _ => null,
+  },
+);

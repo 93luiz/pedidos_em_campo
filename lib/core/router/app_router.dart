@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/domain/session.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/session_notifier.dart';
+import '../../features/orders/presentation/order_detail_page.dart';
+import '../../features/orders/presentation/orders_list_page.dart';
 
 abstract final class AppRoutes {
   static const loading = '/';
@@ -64,7 +66,7 @@ GoRouter createRouter({
     ),
     GoRoute(
       path: AppRoutes.orders,
-      builder: (context, state) => const _PendingPage(title: 'Pedidos'),
+      builder: (context, state) => const OrdersListPage(),
       routes: [
         GoRoute(
           path: 'novo',
@@ -72,7 +74,8 @@ GoRouter createRouter({
         ),
         GoRoute(
           path: ':id',
-          builder: (context, state) => const _PendingPage(title: 'Pedido'),
+          builder: (context, state) =>
+              OrderDetailPage(orderId: state.pathParameters['id']!),
           routes: [
             GoRoute(
               path: 'editar',

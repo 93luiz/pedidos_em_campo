@@ -3,18 +3,23 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/sync/presentation/sync_trigger.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
-    title: 'Pedidos em Campo',
-    debugShowCheckedModeBanner: false,
-    theme: AppTheme.light,
-    darkTheme: AppTheme.dark,
-    routerConfig: ref.watch(routerProvider),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Mantém vivo o gatilho de sincronização enquanto o app existe.
+    ref.watch(syncTriggerProvider);
+    return MaterialApp.router(
+      title: 'Pedidos em Campo',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
 }
 
 /// Exibido quando o build não recebeu `API_BASE_URL` e `API_KEY`.

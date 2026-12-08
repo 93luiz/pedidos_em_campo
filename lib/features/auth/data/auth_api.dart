@@ -13,32 +13,16 @@ class AuthApi {
   final Dio _dio;
 
   /// Lança [ApiFailure] em qualquer erro.
-  Future<Session> login({
-    required String email,
-    required String password,
-  }) async {
-    try {
-      final response = await _dio.post<Object?>(
-        '/auth/login',
-        data: {'email': email, 'password': password},
-      );
-      return Session.fromJson(parseData(response.data));
-    } on DioException catch (error) {
-      throw mapDioException(error);
-    } on FormatException {
-      throw const ServerFailure(null);
-    } on TypeError {
-      throw const ServerFailure(null);
-    }
-  }
+  Future<Session> login({required String email, required String password}) =>
+      guardApi(() async {
+        final response = await _dio.post<Object?>(
+          '/auth/login',
+          data: {'email': email, 'password': password},
+        );
+        return Session.fromJson(parseData(response.data));
+      });
 
-  Future<void> logout() async {
-    try {
-      await _dio.post<Object?>('/auth/logout');
-    } on DioException catch (error) {
-      throw mapDioException(error);
-    }
-  }
+  Future<void> logout() => guardApi(() => _dio.post<Object?>('/auth/logout'));
 }
 
 final authApiProvider = Provider<AuthApi>(

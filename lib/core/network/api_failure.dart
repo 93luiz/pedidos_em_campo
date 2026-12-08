@@ -146,3 +146,18 @@ Map<String, List<String>> _fieldErrors(Object? body) {
           : [entry.value.toString()],
   };
 }
+
+/// Executa uma chamada à API garantindo que qualquer erro saia como [ApiFailure].
+///
+/// Resposta fora do contrato (JSON inesperado) vira [ServerFailure].
+Future<T> guardApi<T>(Future<T> Function() call) async {
+  try {
+    return await call();
+  } on DioException catch (error) {
+    throw mapDioException(error);
+  } on FormatException {
+    throw const ServerFailure(null);
+  } on TypeError {
+    throw const ServerFailure(null);
+  }
+}

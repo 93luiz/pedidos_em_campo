@@ -59,10 +59,12 @@ Map<String, dynamic> orderJson({
   int version = 1,
   String total = '37.80',
   bool withItems = true,
+  String createdAt = '2026-12-08T09:00:00-03:00',
+  String? notes,
 }) => {
   'uuid': uuid,
   'status': status,
-  'notes': null,
+  'notes': notes,
   'total': total,
   'version': version,
   'customer': {
@@ -82,6 +84,6 @@ Map<String, dynamic> orderJson({
         'position': 1,
       },
     ],
-  'created_at': '2026-12-08T09:00:00-03:00',
-  'updated_at': '2026-12-08T09:00:00-03:00',
+  'created_at': createdAt,
+  'updated_at': createdAt,
 };
