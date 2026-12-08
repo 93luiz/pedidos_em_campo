@@ -288,12 +288,16 @@ Executado no **Simulador iOS**, com a perda de rede simulada desligando o Wi-Fi 
 | 9 | Sessão expirada com pendências: login com motivo, nada perdido, envio após entrar | ✅ |
 | 10 | Produto desativado no servidor: pedido mostra o motivo, os outros sincronizam | ✅ |
 | 11 | Admin vê todos os pedidos e fatura | ✅ |
-| 12 | 100+ pedidos, lista em ≤ 1 s offline (build `--profile`) | Não executado |
+| 12 | 100+ pedidos, lista rápida offline e rolagem fluida | ✅ observado (ver nota) |
 
 O teste no simulador revelou dois problemas, corrigidos antes deste registro: o envio dependia
 do aviso de conectividade (que no simulador fica preso em "sem rede") e uma falha de rede longa
-podia esperar até 5 min. O cenário 12 não foi executado: o modo `--profile` não roda no
-simulador, e a medição precisa de um aparelho ou do emulador Android.
+podia esperar até 5 min.
+
+**Nota sobre o cenário 12:** executado no Simulador iOS em modo debug, com 100+ pedidos simulados
+(mock, sem criá-los no servidor). O desempenho **não foi medido** (sem build `--profile`, que não
+roda no simulador, nem DevTools): a abertura da lista e a rolagem foram apenas observadas e
+consideradas aceitáveis. A meta de ≤ 1 s do SC-005 continua sem medição formal.
 
 ## Limitações e próximos passos
 

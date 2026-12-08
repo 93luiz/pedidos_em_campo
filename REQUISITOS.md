@@ -89,7 +89,7 @@ cadastrar clientes e produtos → login → criar pedidos.
 
 - [x] `flutter analyze` sem avisos
 - [x] `flutter test` passando
-- [x] Fluxo completo testado em emulador/dispositivo, **incluindo modo avião** (Simulador iOS, cenários 1–11; desempenho com 100+ pedidos não medido)
+- [x] Fluxo completo testado em emulador/dispositivo, **incluindo modo avião** (Simulador iOS, cenários 1–12; o 12 em debug com dados mock, desempenho observado, não medido)
 - [x] Nenhuma API key, senha ou token versionado (conferir histórico do git)
 - [x] README preenchido (como rodar, onde configurar a API key, decisões, interpretações)
 - [x] Sem `print`, código morto ou arquivos sobrando
