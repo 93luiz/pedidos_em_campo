@@ -49,3 +49,6 @@ app.*.map.json
 
 # Segredos de build (API key, URL): nunca versionar
 env.json
+
+# Usuários de teste da API com senhas: nunca versionar
+users.local.json
