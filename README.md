@@ -329,17 +329,18 @@ etapa.
 
 Cada etapa está versionada em `specs/001-pedidos-offline/` e no histórico do git:
 
-1. **Constituição** (`.specify/memory/constitution.md`): princípios inegociáveis, como "a UI lê só
-   do SQLite" e "nada é descartado sem escolha do vendedor".
+1. **Constituição** (`.specify/memory/constitution.md`): princípios inegociáveis, como "a UI lê
+   só do SQLite" e "nada é descartado sem escolha do vendedor".
 2. **Especificação** (`spec.md`) e **esclarecimentos**: histórias de usuário, requisitos e
    critérios de sucesso, sem decisões técnicas.
-3. **Plano** (`plan.md`, `research.md`, `data-model.md`, `contracts/`): decisões técnicas a partir
-   do swagger real da API.
+3. **Plano** (`plan.md`, `research.md`, `data-model.md`, `contracts/`): decisões técnicas a
+   partir do swagger real da API.
 4. **Tarefas** (`tasks.md`) e **análise de consistência**: 84 tarefas pequenas, cada uma
    verificável; inconsistências entre os artefatos corrigidas antes de implementar.
-5. **Implementação em fases**, uma por história de usuário, com `dart format`, `flutter analyze`,
-   `flutter test` e um commit ao fim de cada fase. Quando um comportamento mudou durante a
-   implementação (ex.: backoff de falha de rede), a especificação foi atualizada antes do código.
+5. **Implementação em fases**, uma por história de usuário, com `dart format`,
+   `flutter analyze`, `flutter test` e um commit ao fim de cada fase. Quando um comportamento
+   mudou durante a implementação (ex.: backoff de falha de rede), a especificação foi
+   atualizada antes do código.
 
 As decisões de produto e de arquitetura, o escopo e as validações foram conduzidos e aprovados por
 mim ao longo do processo. A arquitetura foi definida e ajustada nas etapas de planejamento, antes
