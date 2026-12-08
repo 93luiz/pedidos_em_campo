@@ -204,7 +204,7 @@ reconectar e exercitar as duas escolhas.
 - **Outro usuário entra no mesmo aparelho**: as pendências de um usuário nunca são enviadas com
   a sessão de outro; ficam guardadas até o dono entrar de novo.
 - **Pedido excluído no servidor**: ao atualizar, deixa de aparecer; se havia pendência local,
-  o vendedor é avisado e a alteração é descartada.
+  o vendedor é avisado e a alteração só é descartada quando ele confirma.
 
 ## Requirements *(mandatory)*
 
@@ -213,8 +213,9 @@ reconectar e exercitar as duas escolhas.
 **Sessão (R1, R2)**
 
 - **FR-001**: O sistema DEVE autenticar o vendedor com e-mail e senha do usuário do app.
-- **FR-002**: O sistema DEVE guardar a chave de acesso do candidato e a sessão do usuário apenas
-  em armazenamento protegido do aparelho, sem exibi-las nem registrá-las em logs.
+- **FR-002**: Em execução, o sistema DEVE guardar a chave de acesso do candidato e a sessão do
+  usuário apenas em armazenamento protegido do aparelho, sem exibi-las nem registrá-las em logs.
+  A chave vem do build e nunca é informada nem editada no app.
 - **FR-003**: Ao receber recusa de sessão (expirada ou inválida), o sistema DEVE descartar apenas
   a sessão e levar ao login, preservando todos os pedidos locais e a fila de pendências.
 - **FR-004**: Após novo login, o sistema DEVE retomar automaticamente o envio das pendências do

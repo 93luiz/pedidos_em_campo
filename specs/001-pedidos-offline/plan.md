@@ -79,7 +79,7 @@ lib/
 ├── core/
 │   ├── config/app_config.dart        # API_BASE_URL, API_KEY (String.fromEnvironment)
 │   ├── network/                      # dio_provider, interceptors, api_failure.dart, envelope
-│   ├── database/                     # app_database.dart, tables/, daos/, migrations (stepByStep)
+│   ├── database/                     # app_database.dart, tables/, migrations (stepByStep); DAOs ficam nas features
 │   ├── storage/secure_store.dart     # api_key e session
 │   ├── connectivity/                 # stream "ficou online"
 │   ├── router/app_router.dart        # go_router + redirect por sessão
@@ -107,7 +107,12 @@ lib/
 
 test/
 ├── core/database/migration_test.dart          # v1 → v2 com dados (SchemaVerifier)
-├── features/orders/orders_repository_test.dart
+├── core/{utils,network,router}/…_test.dart     # helpers, interceptors, redirect
+├── features/auth/                             # auth_repository, session_notifier
+├── features/customers/catalog_repository_test.dart
+├── features/orders/orders_repository_{read,write,sync_error,conflict}_test.dart
+├── features/orders/order_status_test.dart
+├── features/sync/backoff_test.dart
 ├── features/orders/orders_list_notifier_test.dart
 ├── features/orders/order_form_notifier_test.dart
 ├── features/sync/sync_processor_test.dart
@@ -164,7 +169,7 @@ e um `core` transversal, como exigido pelo princípio IV.
 ## Ordem de implementação sugerida (vira fases no tasks.md)
 
 1. Setup: dependências, `env.json`, lints, `core` (config, dio, secure store, tema, router).
-2. Banco **v1** + DAOs + teste de criação; commit.
+2. Banco **v1** (tabelas) + teste de criação; commit. DAOs entram nas histórias.
 3. Auth (US1): login, sessão, 401 → login.
 4. Catálogo + lista offline (US2): clientes, produtos, páginas, detalhe.
 5. Criação/edição/status (US3) com fila e coalescência.

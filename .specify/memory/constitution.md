@@ -27,7 +27,10 @@
 
 ### III. Segredos protegidos
 
-- API key e token DEVEM ficar apenas em armazenamento seguro (flutter_secure_storage).
+- Em execução, API key e token DEVEM ficar apenas em armazenamento seguro
+  (flutter_secure_storage). A API key tem origem no build (`--dart-define-from-file=env.json`),
+  nunca é exibida nem editável no app, e o trade-off de ir embutida no binário DEVE constar no
+  README.
 - API key, token, senha e CPF NUNCA são versionados (`env.json` fica no `.gitignore`) e
   NUNCA aparecem em logs, incluindo headers de requisições registrados pelo cliente HTTP.
 
@@ -102,4 +105,4 @@ código limpo de avisos reflete o padrão esperado de um desenvolvedor pleno.
   remoção ou redefinição de princípio, MINOR para princípio ou seção nova, PATCH para
   ajustes de redação.
 
-**Versão**: 1.0.0 | **Ratificada em**: 2026-12-07 | **Última emenda**: 2026-12-07
+**Versão**: 1.0.1 | **Ratificada em**: 2026-12-07 | **Última emenda**: 2026-12-08

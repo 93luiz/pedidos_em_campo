@@ -36,7 +36,7 @@ curl -s -X POST "$BASE/candidate/products" -H "X-Api-Key: $KEY" -H 'Content-Type
 
 ## 2. Configurar o build
 
-Crie `env.json` na raiz (já está no `.gitignore`):
+Copie `env.example.json` para `env.json` na raiz (já está no `.gitignore`) e preencha:
 
 ```json
 {
@@ -81,6 +81,7 @@ Após mudar tabelas: `dart run drift_dev make-migrations` (gera o dump do schema
 | 9 | Com pendências offline, adiantar o relógio do emulador em 7 h e reabrir o app | Volta ao login com motivo; pedidos e pendências intactos; após entrar, enviados | US1-4, US1-5, SC-002 |
 | 10 | Desativar no servidor um produto usado em pedido pendente | Pedido mostra motivo; outros pedidos sincronizam | US4-6 |
 | 11 | Entrar como admin | Vê todos os pedidos; pode faturar pedido enviado | FR-014 |
+| 12 | Com 100+ pedidos salvos, abrir a lista em modo avião (build `--profile`) e rolar até o fim | Lista visível em ≤ 1 s; rolagem sem travamentos (DevTools sem frames janky) | SC-005 |
 
 O cenário 9 exercita a expiração local; o 401 vindo do servidor no meio do envio é coberto pelos
 testes do `SyncProcessor` ("R2: 401 preserva a fila").

@@ -43,7 +43,7 @@ implementação e confirme que falha.
 
 - [ ] T006 [P] Criar `AppConfig` (`API_BASE_URL`, `API_KEY` via `String.fromEnvironment`, `isConfigured`) em `lib/core/config/app_config.dart`
 - [ ] T007 [P] Criar helpers de dinheiro e data (texto `"18.90"` ↔ centavos, `R$ 1.234,56`, `dd/MM/aaaa`, ISO 8601 → UTC) em `lib/core/utils/money.dart` (research.md §12)
-- [ ] T008 [P] Testar os helpers em `test/core/utils/money_test.dart` (`R4: "18.90" vira 1890 centavos`, `R4: formata R$ em pt-BR`)
+- [ ] T008 Testar os helpers em `test/core/utils/money_test.dart` (`R4: "18.90" vira 1890 centavos`, `R4: formata R$ em pt-BR`)
 
 ### Secure storage
 
@@ -60,11 +60,11 @@ implementação e confirme que falha.
 
 ### Banco (schema v1)
 
-- [ ] T016 [P] Criar tabelas `Customers` e `Products` em `lib/core/database/tables/catalog_tables.dart` com os campos de data-model.md `customers.*` e `products.unit`, `products.price_cents`, `products.active`
-- [ ] T017 [P] Criar tabelas `Orders` e `OrderItems` (só colunas v1) em `lib/core/database/tables/order_tables.dart` com data-model.md `orders.id`, `orders.server_uuid`, `orders.user_uuid`, `orders.status`, `orders.notes`, `orders.total_cents`, `orders.server_version`, `orders.sync_status`, `orders.items_loaded`, `order_items.order_id` (cascade), `order_items.quantity`, `order_items.unit_price_cents`, `order_items.total_cents`; `UNIQUE(user_uuid, server_uuid)` e índice `(user_uuid, created_at)`
+- [ ] T016 [P] Criar tabelas `Customers` e `Products` em `lib/core/database/tables/catalog_tables.dart` com data-model.md `customers.uuid`, `customers.name`, `customers.document`, `customers.city`, `customers.state`, `customers.phone`, `products.uuid`, `products.sku`, `products.name`, `products.unit`, `products.price_cents`, `products.active`
+- [ ] T017 [P] Criar tabelas `Orders` e `OrderItems` (só colunas v1) em `lib/core/database/tables/order_tables.dart` com data-model.md `orders.id`, `orders.server_uuid`, `orders.user_uuid`, `orders.customer_uuid`, `orders.customer_name`, `orders.customer_document`, `orders.seller_uuid`, `orders.seller_name`, `orders.status`, `orders.notes`, `orders.total_cents`, `orders.server_version`, `orders.sync_status`, `orders.items_loaded`, `orders.created_at`, `orders.updated_at`, `order_items.id`, `order_items.order_id` (cascade), `order_items.position`, `order_items.product_uuid`, `order_items.product_name`, `order_items.quantity`, `order_items.unit_price_cents`, `order_items.total_cents`; `UNIQUE(user_uuid, server_uuid)` e índice `(user_uuid, created_at)`
 - [ ] T018 [P] Criar tabela `SyncQueue` (só colunas v1) em `lib/core/database/tables/sync_queue_table.dart` com data-model.md `sync_queue.id`, `sync_queue.order_id`, `sync_queue.user_uuid`, `sync_queue.operation`, `sync_queue.payload`, `sync_queue.attempts`, `sync_queue.last_error`, `sync_queue.created_at`
 - [ ] T019 Criar `AppDatabase` (`schemaVersion` 1, `onCreate`, `PRAGMA foreign_keys = ON` no `beforeOpen`, `driftDatabase` do drift_flutter) e `appDatabaseProvider` em `lib/core/database/app_database.dart`; rodar `build_runner` e `dart run drift_dev make-migrations` para gerar `drift_schemas/drift_schema_v1.json`
-- [ ] T020 [P] Criar helper de banco em memória (`NativeDatabase.memory()`) e fixtures JSON da API em `test/helpers/test_database.dart` e `test/helpers/fixtures.dart`
+- [ ] T020 Criar helper de banco em memória (`NativeDatabase.memory()`) e fixtures JSON da API em `test/helpers/test_database.dart` e `test/helpers/fixtures.dart`
 - [ ] T021 Testar o schema v1 em `test/core/database/app_database_test.dart` (`R10: schema v1 cria todas as tabelas`, `R5: apagar pedido apaga itens em cascata`)
 
 ### Conectividade, tema e router
@@ -95,7 +95,7 @@ implementação e confirme que falha.
 
 - [ ] T030 [P] [US1] Criar `AuthApi` (`login`, `logout`) em `lib/features/auth/data/auth_api.dart` conforme `contracts/api.md`
 - [ ] T031 [US1] Criar `AuthRepository` (login → grava sessão; `restore` com relógio injetável checando `expires_at`; logout de melhor esforço) em `lib/features/auth/data/auth_repository.dart`
-- [ ] T032 [US1] Criar `SessionNotifier` e `sessionProvider` (`login`, `logout`, `expire`) em `lib/features/auth/presentation/session_notifier.dart` e ligar `onUnauthorized` → `expire()` em `lib/core/network/dio_provider.dart`
+- [ ] T032 [US1] Criar `SessionNotifier` e `sessionProvider` (`login`, `logout`, `expire`) em `lib/features/auth/presentation/session_notifier.dart` e ligar `onUnauthorized` → `expire()` em `lib/core/network/dio_provider.dart`, lendo `sessionProvider.notifier` só dentro do callback para não criar ciclo `dio → session → auth → dio`
 - [ ] T033 [US1] Criar `LoginPage` (e-mail, senha, validação, carregando, mensagens pt-BR, motivo vindo do redirect, espera do 429) em `lib/features/auth/presentation/login_page.dart`
 - [ ] T034 [US1] Ligar `refreshListenable` do router ao `sessionProvider` e trocar a tela provisória de login pela real em `lib/core/router/app_router.dart`
 
@@ -143,7 +143,7 @@ implementação e confirme que falha.
 
 ### Testes da US3
 
-- [ ] T051 [P] [US3] Testar escrita do `OrdersRepository` em `test/features/orders/orders_repository_write_test.dart` (`R5: criar grava pedido, itens e fila na mesma transação`, `R5: falha ao enfileirar desfaz o pedido`, `R4: editar create não tentado reescreve o payload`, `R4: editar update já tentado cria nova entrada`, `R4: mudar status enfileira status e marca pending`, `R4: editar pedido fora de draft é recusado`)
+- [ ] T051 [P] [US3] Testar escrita do `OrdersRepository` em `test/features/orders/orders_repository_write_test.dart` (`R5: criar grava pedido, itens e fila na mesma transação`, `R5: falha ao enfileirar desfaz o pedido`, `R4: editar create não tentado reescreve o payload`, `R4: editar update já tentado cria nova entrada`, `R4: mudar status enfileira status e marca pending`, `R4: editar pedido fora de draft é recusado`, `R5: pedido sem itens baixados não pode ser editado`)
 - [ ] T052 [P] [US3] Testar `OrderFormNotifier` em `test/features/orders/order_form_notifier_test.dart` (`R4: sem cliente não salva`, `R4: sem itens ou com 101 itens não salva`, `R4: quantidade 0 ou 10000 não salva`, `R4: observação com 1001 caracteres não salva`, `R4: total estimado com preços locais`, `R4: produto inativo não pode ser adicionado`)
 - [ ] T053 [P] [US3] Testar `allowedTransitions` em `test/features/orders/order_status_test.dart` (`R4: vendedor dono só envia rascunho`, `R4: só admin fatura enviado`, `R4: faturado não tem transições`)
 
@@ -156,8 +156,8 @@ implementação e confirme que falha.
 - [ ] T058 [US3] Criar `OrderFormNotifier` (família por id local ou novo; cliente, itens, observação, erros por campo validando data-model.md `order_items.quantity`, `orders.notes`, limites de 1 a 100 itens; total estimado; `save`) em `lib/features/orders/presentation/order_form_notifier.dart`
 - [ ] T059 [P] [US3] Criar `CustomerPicker` (busca local, carregando/erro/vazio) em `lib/features/customers/presentation/customer_picker.dart`
 - [ ] T060 [P] [US3] Criar `ProductPicker` (só ativos, busca local, carregando/erro/vazio) em `lib/features/products/presentation/product_picker.dart`
-- [ ] T061 [US3] Criar `OrderFormPage` (rotas `/pedidos/novo` e `/pedidos/:id/editar`, erros por campo, total "estimado") em `lib/features/orders/presentation/order_form_page.dart`
-- [ ] T062 [US3] Adicionar ao detalhe "Editar" (só `draft`) e os botões de transição de `allowedTransitions` em `lib/features/orders/presentation/order_detail_page.dart`
+- [ ] T061 [US3] Criar `OrderFormPage` (rotas `/pedidos/novo` e `/pedidos/:id/editar`, carregando/erro ao abrir pedido existente, erros por campo, total "estimado") em `lib/features/orders/presentation/order_form_page.dart`
+- [ ] T062 [US3] Adicionar ao detalhe "Editar" (só `draft` com data-model.md `orders.items_loaded` verdadeiro; senão explica que precisa de conexão uma vez) e os botões de transição de `allowedTransitions` em `lib/features/orders/presentation/order_detail_page.dart`
 
 **Checkpoint**: US1–US3 completas offline (MVP P1); commit `feat: criar, editar e mudar status offline`.
 
@@ -219,7 +219,7 @@ implementação e confirme que falha.
 - [ ] T080 [P] Escrever `README.md`: como rodar (link para quickstart.md e `env.example.json`), arquitetura (camadas, providers, fluxo da fila), decisões e trade-offs (chave embutida no binário, coalescência, varredura por janela, migração v1→v2), interpretações de research.md §13 e declaração de uso de IA
 - [ ] T081 Revisar o código: nenhum `print`, TODO ou código morto (`grep -rnE "print\(|TODO" lib test`); nenhum segredo no histórico (`git log -p | grep -iE "api_key|access_token|cpf"`); `const` onde possível
 - [ ] T082 Rodar `dart format .`, `flutter analyze` (zero avisos) e `flutter test` (todos passando)
-- [ ] T083 Executar os cenários 1–11 de quickstart.md em emulador, incluindo modo avião, e registrar o resultado no README
+- [ ] T083 Executar os cenários 1–12 de quickstart.md (o 12 mede SC-005) em emulador, incluindo modo avião, e registrar o resultado no README
 - [ ] T084 Marcar o checklist de entrega e os requisitos R1–R12 em `REQUISITOS.md`
 
 ---
@@ -246,7 +246,7 @@ Testes (falhando) → domínio → data (API, DAO, repositório) → Notifier �
 ### Oportunidades de paralelismo
 
 - Setup: T002, T003, T004.
-- Fundação: T006–T011, T016–T018, T020, T022–T024.
+- Fundação: T006, T007, T009–T011, T016–T018, T022–T024.
 - US1: T028, T029, T030.
 - US2: T035–T040, T046.
 - US3: T051–T053, T059, T060.
