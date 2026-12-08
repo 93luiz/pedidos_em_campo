@@ -310,11 +310,32 @@ consideradas aceitáveis. A meta de ≤ 1 s do SC-005 continua sem medição for
 
 ## Processo e uso de IA
 
-O projeto seguiu o fluxo do Spec Kit, com cada etapa versionada em `specs/001-pedidos-offline/`:
-constituição → especificação → esclarecimentos → plano → tarefas → análise de consistência →
-implementação em fases, uma por história de usuário, com `dart format`, `flutter analyze`,
-`flutter test` e um commit ao fim de cada fase.
+O Claude Code (Anthropic) foi usado como apoio em todas as etapas: redação dos artefatos de
+especificação, implementação, testes e revisão. Não houve oportunidade de confirmar com o
+recrutador se o uso era permitido; assumi que saber trabalhar com IA faz parte da atribuição de um
+programador e escolhi um método que deixasse esse trabalho visível e verificável.
 
-O Claude Code (Anthropic) foi usado como apoio em todas as etapas: redação dos artefatos do Spec
-Kit, implementação, testes e revisão. As decisões de produto e de arquitetura, o escopo e as
-validações foram conduzidos e aprovados por mim ao longo do processo.
+**Por que spec-driven development, e não vibe-coding.** Com o Spec Kit, nenhum código é escrito
+antes de a especificação, o plano e as tarefas estarem definidos e aprovados. Isso exige saber
+exatamente o que se quer construir, como se o trabalho fosse feito à mão: as regras de negócio, o
+contrato da API, as decisões de arquitetura e os critérios de aceite vêm primeiro, e a IA executa
+dentro desses limites. O resultado é revisável em cada etapa, em vez de um código gerado por
+tentativa e erro.
+
+Cada etapa está versionada em `specs/001-pedidos-offline/` e no histórico do git:
+
+1. **Constituição** (`.specify/memory/constitution.md`): princípios inegociáveis, como "a UI lê só
+   do SQLite" e "nada é descartado sem escolha do vendedor".
+2. **Especificação** (`spec.md`) e **esclarecimentos**: histórias de usuário, requisitos e
+   critérios de sucesso, sem decisões técnicas.
+3. **Plano** (`plan.md`, `research.md`, `data-model.md`, `contracts/`): decisões técnicas a partir
+   do swagger real da API.
+4. **Tarefas** (`tasks.md`) e **análise de consistência**: 84 tarefas pequenas, cada uma
+   verificável; inconsistências entre os artefatos corrigidas antes de implementar.
+5. **Implementação em fases**, uma por história de usuário, com `dart format`, `flutter analyze`,
+   `flutter test` e um commit ao fim de cada fase. Quando um comportamento mudou durante a
+   implementação (ex.: backoff de falha de rede), a especificação foi atualizada antes do código.
+
+As decisões de produto e de arquitetura, o escopo e as validações foram conduzidos e aprovados por
+mim ao longo do processo, incluindo o teste manual que revelou e levou à correção de dois
+problemas de sincronização.

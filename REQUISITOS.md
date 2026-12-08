@@ -16,7 +16,9 @@ permitir **consultar, criar e editar pedidos mesmo sem conexão**, com
 - Entrega: repositório Git com README
 - Avaliam também **como as decisões são tomadas e justificadas**. Dúvida no
   enunciado: registrar a interpretação no README e seguir em frente.
-- Uso de IA permitido? `TODO` (confirmar com o recrutador; se permitido, declarar no README)
+- Uso de IA: não houve oportunidade de confirmar com o recrutador. Decisão: usar, por entender que
+  trabalhar bem com IA faz parte da atribuição de um programador, e declarar no README como foi
+  usada (spec-driven development com Spec Kit).
 
 ## API
 
