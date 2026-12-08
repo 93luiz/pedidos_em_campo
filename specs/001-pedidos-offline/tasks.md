@@ -41,40 +41,40 @@ implementação e confirme que falha.
 
 ### Config e utilitários
 
-- [ ] T006 [P] Criar `AppConfig` (`API_BASE_URL`, `API_KEY` via `String.fromEnvironment`, `isConfigured`) em `lib/core/config/app_config.dart`
-- [ ] T007 [P] Criar helpers de dinheiro e data (texto `"18.90"` ↔ centavos, `R$ 1.234,56`, `dd/MM/aaaa`, ISO 8601 → UTC) em `lib/core/utils/money.dart` (research.md §12)
-- [ ] T008 Testar os helpers em `test/core/utils/money_test.dart` (`R4: "18.90" vira 1890 centavos`, `R4: formata R$ em pt-BR`)
+- [X] T006 [P] Criar `AppConfig` (`API_BASE_URL`, `API_KEY` via `String.fromEnvironment`, `isConfigured`) em `lib/core/config/app_config.dart`
+- [X] T007 [P] Criar helpers de dinheiro e data (texto `"18.90"` ↔ centavos, `R$ 1.234,56`, `dd/MM/aaaa`, ISO 8601 → UTC) em `lib/core/utils/money.dart` (research.md §12)
+- [X] T008 Testar os helpers em `test/core/utils/money_test.dart` (`R4: "18.90" vira 1890 centavos`, `R4: formata R$ em pt-BR`)
 
 ### Secure storage
 
-- [ ] T009 [P] Criar `SecureStore` (ler/gravar `api_key`; ler/gravar/apagar `session` como JSON) e `secureStoreProvider` em `lib/core/storage/secure_store.dart` (data-model.md, "Fora do banco")
+- [X] T009 [P] Criar `SecureStore` (ler/gravar `api_key`; ler/gravar/apagar `session` como JSON) e `secureStoreProvider` em `lib/core/storage/secure_store.dart` (data-model.md, "Fora do banco")
 
 ### Rede
 
-- [ ] T010 [P] Criar `ApiFailure` sealed e `mapDioException` conforme a tabela de erros de `contracts/api.md` (inclui `Retry-After` no 429) em `lib/core/network/api_failure.dart`
-- [ ] T011 [P] Criar parser de envelope (`data`, `meta` → `PageMeta{currentPage, lastPage}`) em `lib/core/network/api_envelope.dart`
-- [ ] T012 Criar `ApiKeyInterceptor` e `AuthInterceptor` (lêem do `SecureStore`) em `lib/core/network/interceptors.dart`
-- [ ] T013 Criar `UnauthorizedInterceptor` com callback `onUnauthorized`, ignorando `/auth/login`, em `lib/core/network/unauthorized_interceptor.dart`
-- [ ] T014 Criar `dioProvider` (base `API_BASE_URL/api/v1`, timeouts, os três interceptors, sem `LogInterceptor`) em `lib/core/network/dio_provider.dart`
-- [ ] T015 Testar interceptors com `Dio` + adapter fake em `test/core/network/interceptors_test.dart` (`R1: X-Api-Key em toda requisição`, `R1: Bearer só com sessão`, `R2: 401 fora do login chama onUnauthorized`, `R1: 401 no login não expira a sessão`)
+- [X] T010 [P] Criar `ApiFailure` sealed e `mapDioException` conforme a tabela de erros de `contracts/api.md` (inclui `Retry-After` no 429) em `lib/core/network/api_failure.dart`
+- [X] T011 [P] Criar parser de envelope (`data`, `meta` → `PageMeta{currentPage, lastPage}`) em `lib/core/network/api_envelope.dart`
+- [X] T012 Criar `ApiKeyInterceptor` e `AuthInterceptor` (lêem do `SecureStore`) em `lib/core/network/interceptors.dart`
+- [X] T013 Criar `UnauthorizedInterceptor` com callback `onUnauthorized`, ignorando `/auth/login`, em `lib/core/network/unauthorized_interceptor.dart`
+- [X] T014 Criar `dioProvider` (base `API_BASE_URL/api/v1`, timeouts, os três interceptors, sem `LogInterceptor`) em `lib/core/network/dio_provider.dart`
+- [X] T015 Testar interceptors com `Dio` + adapter fake em `test/core/network/interceptors_test.dart` (`R1: X-Api-Key em toda requisição`, `R1: Bearer só com sessão`, `R2: 401 fora do login chama onUnauthorized`, `R1: 401 no login não expira a sessão`)
 
 ### Banco (schema v1)
 
-- [ ] T016 [P] Criar tabelas `Customers` e `Products` em `lib/core/database/tables/catalog_tables.dart` com data-model.md `customers.uuid`, `customers.name`, `customers.document`, `customers.city`, `customers.state`, `customers.phone`, `products.uuid`, `products.sku`, `products.name`, `products.unit`, `products.price_cents`, `products.active`
-- [ ] T017 [P] Criar tabelas `Orders` e `OrderItems` (só colunas v1) em `lib/core/database/tables/order_tables.dart` com data-model.md `orders.id`, `orders.server_uuid`, `orders.user_uuid`, `orders.customer_uuid`, `orders.customer_name`, `orders.customer_document`, `orders.seller_uuid`, `orders.seller_name`, `orders.status`, `orders.notes`, `orders.total_cents`, `orders.server_version`, `orders.sync_status`, `orders.items_loaded`, `orders.created_at`, `orders.updated_at`, `order_items.id`, `order_items.order_id` (cascade), `order_items.position`, `order_items.product_uuid`, `order_items.product_name`, `order_items.quantity`, `order_items.unit_price_cents`, `order_items.total_cents`; `UNIQUE(user_uuid, server_uuid)` e índice `(user_uuid, created_at)`
-- [ ] T018 [P] Criar tabela `SyncQueue` (só colunas v1) em `lib/core/database/tables/sync_queue_table.dart` com data-model.md `sync_queue.id`, `sync_queue.order_id`, `sync_queue.user_uuid`, `sync_queue.operation`, `sync_queue.payload`, `sync_queue.attempts`, `sync_queue.last_error`, `sync_queue.created_at`
-- [ ] T019 Criar `AppDatabase` (`schemaVersion` 1, `onCreate`, `PRAGMA foreign_keys = ON` no `beforeOpen`, `driftDatabase` do drift_flutter) e `appDatabaseProvider` em `lib/core/database/app_database.dart`; rodar `build_runner` e `dart run drift_dev make-migrations` para gerar `drift_schemas/drift_schema_v1.json`
-- [ ] T020 Criar helper de banco em memória (`NativeDatabase.memory()`) e fixtures JSON da API em `test/helpers/test_database.dart` e `test/helpers/fixtures.dart`
-- [ ] T021 Testar o schema v1 em `test/core/database/app_database_test.dart` (`R10: schema v1 cria todas as tabelas`, `R5: apagar pedido apaga itens em cascata`)
+- [X] T016 [P] Criar tabelas `Customers` e `Products` em `lib/core/database/tables/catalog_tables.dart` com data-model.md `customers.uuid`, `customers.name`, `customers.document`, `customers.city`, `customers.state`, `customers.phone`, `products.uuid`, `products.sku`, `products.name`, `products.unit`, `products.price_cents`, `products.active`
+- [X] T017 [P] Criar tabelas `Orders` e `OrderItems` (só colunas v1) em `lib/core/database/tables/order_tables.dart` com data-model.md `orders.id`, `orders.server_uuid`, `orders.user_uuid`, `orders.customer_uuid`, `orders.customer_name`, `orders.customer_document`, `orders.seller_uuid`, `orders.seller_name`, `orders.status`, `orders.notes`, `orders.total_cents`, `orders.server_version`, `orders.sync_status`, `orders.items_loaded`, `orders.created_at`, `orders.updated_at`, `order_items.id`, `order_items.order_id` (cascade), `order_items.position`, `order_items.product_uuid`, `order_items.product_name`, `order_items.quantity`, `order_items.unit_price_cents`, `order_items.total_cents`; `UNIQUE(user_uuid, server_uuid)` e índice `(user_uuid, created_at)`
+- [X] T018 [P] Criar tabela `SyncQueue` (só colunas v1) em `lib/core/database/tables/sync_queue_table.dart` com data-model.md `sync_queue.id`, `sync_queue.order_id`, `sync_queue.user_uuid`, `sync_queue.operation`, `sync_queue.payload`, `sync_queue.attempts`, `sync_queue.last_error`, `sync_queue.created_at`
+- [X] T019 Criar `AppDatabase` (`schemaVersion` 1, `onCreate`, `PRAGMA foreign_keys = ON` no `beforeOpen`, `driftDatabase` do drift_flutter) e `appDatabaseProvider` em `lib/core/database/app_database.dart`; rodar `build_runner` e `dart run drift_dev make-migrations` para gerar `drift_schemas/app_database/drift_schema_v1.json`
+- [X] T020 Criar helper de banco em memória (`NativeDatabase.memory()`) e fixtures JSON da API em `test/helpers/test_database.dart` e `test/helpers/fixtures.dart`
+- [X] T021 Testar o schema v1 em `test/core/database/app_database_test.dart` (`R10: schema v1 cria todas as tabelas`, `R5: apagar pedido apaga itens em cascata`)
 
 ### Conectividade, tema e router
 
-- [ ] T022 [P] Criar `ConnectivityService` (stream de transições para online, `isOnline`) e provider em `lib/core/connectivity/connectivity_service.dart` (research.md §11)
-- [ ] T023 [P] Criar `AppTheme` (Material 3, cores e tipografia) em `lib/core/theme/app_theme.dart`
-- [ ] T024 [P] Criar `AppUser`, `Session` e `SessionState` (`unknown`, `authenticated(user)`, `unauthenticated(reason)`) em `lib/features/auth/domain/session.dart`
-- [ ] T025 Criar `app_router.dart` com as rotas do plan.md (telas provisórias) e função pura `redirectFor(SessionState, location)` em `lib/core/router/app_router.dart`
-- [ ] T026 Testar o redirect em `test/core/router/redirect_test.dart` (`R1: sem sessão vai para /login`, `R1: autenticado em /login vai para /pedidos`, `R2: sessão expirada leva ao login com motivo`)
-- [ ] T027 Criar `App` (`MaterialApp.router`, tema, `ProviderScope` com `retry` desligado) e bootstrap (copiar `API_KEY` para o `SecureStore` se ausente; tela "App não configurado" sem chave) em `lib/app.dart` e `lib/main.dart`
+- [X] T022 [P] Criar `ConnectivityService` (stream de transições para online, `isOnline`) e provider em `lib/core/connectivity/connectivity_service.dart` (research.md §11)
+- [X] T023 [P] Criar `AppTheme` (Material 3, cores e tipografia) em `lib/core/theme/app_theme.dart`
+- [X] T024 [P] Criar `AppUser`, `Session` e `SessionState` (`unknown`, `authenticated(user)`, `unauthenticated(reason)`) em `lib/features/auth/domain/session.dart`
+- [X] T025 Criar `app_router.dart` com as rotas do plan.md (telas provisórias) e função pura `redirectFor(SessionState, location)` em `lib/core/router/app_router.dart`
+- [X] T026 Testar o redirect em `test/core/router/redirect_test.dart` (`R1: sem sessão vai para /login`, `R1: autenticado em /login vai para /pedidos`, `R2: sessão expirada leva ao login com motivo`)
+- [X] T027 Criar `App` (`MaterialApp.router`, tema, `ProviderScope` com `retry` desligado) e bootstrap (copiar `API_KEY` para o `SecureStore` se ausente ou diferente; tela "App não configurado" sem chave) em `lib/app.dart` e `lib/main.dart`
 
 **Checkpoint**: app abre na tela de login provisória; analyze e testes passam; commit `feat: fundação (banco v1, rede, storage, router)`.
 
@@ -178,7 +178,7 @@ implementação e confirme que falha.
 
 ### Implementação da US4
 
-- [ ] T067 [US4] Subir o schema para v2: adicionar data-model.md `orders.server_snapshot`, `orders.sync_error` e `sync_queue.next_attempt_at`, `schemaVersion` 2 e `onUpgrade` com `stepByStep` em `lib/core/database/app_database.dart` e tabelas; rodar `build_runner` e `make-migrations` (gera `drift_schemas/drift_schema_v2.json` e `test/generated_migrations/`)
+- [ ] T067 [US4] Subir o schema para v2: adicionar data-model.md `orders.server_snapshot`, `orders.sync_error` e `sync_queue.next_attempt_at`, `schemaVersion` 2 e `onUpgrade` com `stepByStep` em `lib/core/database/app_database.dart` e tabelas; rodar `build_runner` e `make-migrations` (gera `drift_schemas/app_database/drift_schema_v2.json` e `test/generated_migrations/`)
 - [ ] T068 [P] [US4] Criar `Backoff` (`min(2^attempts × 2 s, 300 s)` + jitter de até 20%, relógio e random injetáveis) em `lib/features/sync/domain/backoff.dart`
 - [ ] T069 [US4] Adicionar `create`, `update` e `changeStatus` em `lib/features/orders/data/orders_api.dart` (`version` de data-model.md `orders.server_version`)
 - [ ] T070 [US4] Estender `SyncQueueDao` (`nextReadyHeads(userUuid, now)`, `markAttempt`, `scheduleRetry` em data-model.md `sync_queue.next_attempt_at`, `delete`, `nextWakeUp`) e `OrdersDao` (`applyServerResult`, `setSyncError` em data-model.md `orders.sync_error`) em `lib/features/sync/data/sync_queue_dao.dart` e `lib/features/orders/data/orders_dao.dart`

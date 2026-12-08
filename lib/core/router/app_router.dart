@@ -1,0 +1,117 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/auth/domain/session.dart';
+
+abstract final class AppRoutes {
+  static const loading = '/';
+  static const login = '/login';
+  static const orders = '/pedidos';
+  static const newOrder = '/pedidos/novo';
+
+  static String order(String id) => '/pedidos/$id';
+  static String editOrder(String id) => '/pedidos/$id/editar';
+  static String conflict(String id) => '/pedidos/$id/conflito';
+
+  /// Query da tela de login quando a sessão acabou sozinha.
+  static const expiredQuery = 'motivo=sessao-expirada';
+}
+
+/// Decide para onde ir a partir da sessão; `null` mantém a rota atual.
+///
+/// Função pura para ser testada sem widgets.
+String? redirectFor(SessionState session, Uri location) {
+  final path = location.path;
+  final atLogin = path == AppRoutes.login;
+  final atLoading = path == AppRoutes.loading;
+
+  return switch (session) {
+    SessionUnknown() => atLoading ? null : AppRoutes.loading,
+    Unauthenticated(:final reason) when !atLogin =>
+      reason == SessionEndReason.expired
+          ? '${AppRoutes.login}?${AppRoutes.expiredQuery}'
+          : AppRoutes.login,
+    Unauthenticated() => null,
+    Authenticated() when atLogin || atLoading => AppRoutes.orders,
+    Authenticated() => null,
+  };
+}
+
+/// Cria o router; [readSession] é consultado a cada navegação e
+/// [refreshListenable] avisa quando a sessão muda.
+GoRouter createRouter({
+  required SessionState Function() readSession,
+  Listenable? refreshListenable,
+}) => GoRouter(
+  initialLocation: AppRoutes.loading,
+  refreshListenable: refreshListenable,
+  redirect: (context, state) => redirectFor(readSession(), state.uri),
+  routes: [
+    GoRoute(
+      path: AppRoutes.loading,
+      builder: (context, state) => const _LoadingPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.login,
+      builder: (context, state) => const _PendingPage(title: 'Entrar'),
+    ),
+    GoRoute(
+      path: AppRoutes.orders,
+      builder: (context, state) => const _PendingPage(title: 'Pedidos'),
+      routes: [
+        GoRoute(
+          path: 'novo',
+          builder: (context, state) => const _PendingPage(title: 'Novo pedido'),
+        ),
+        GoRoute(
+          path: ':id',
+          builder: (context, state) => const _PendingPage(title: 'Pedido'),
+          routes: [
+            GoRoute(
+              path: 'editar',
+              builder: (context, state) =>
+                  const _PendingPage(title: 'Editar pedido'),
+            ),
+            GoRoute(
+              path: 'conflito',
+              builder: (context, state) =>
+                  const _PendingPage(title: 'Resolver conflito'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+/// Router do app. Até a US1 ligar o `sessionProvider`, todo usuário está
+/// fora da sessão.
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = createRouter(
+    readSession: () => const SessionState.unauthenticated(),
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+class _LoadingPage extends StatelessWidget {
+  const _LoadingPage();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
+}
+
+/// Tela provisória das rotas cujas histórias ainda não foram implementadas.
+class _PendingPage extends StatelessWidget {
+  const _PendingPage({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: const Center(child: Text('Em construção')),
+  );
+}

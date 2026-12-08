@@ -118,7 +118,7 @@ test/
 ├── features/sync/sync_processor_test.dart
 └── helpers/                                   # banco em memória, fakes, fixtures JSON
 
-drift_schemas/                                 # drift_schema_v1.json, drift_schema_v2.json
+drift_schemas/app_database/                    # drift_schema_v1.json, drift_schema_v2.json
 test/generated_migrations/                     # gerado por drift_dev make-migrations
 ```
 
@@ -153,7 +153,7 @@ e um `core` transversal, como exigido pelo princípio IV.
 5. **Conflito**: tela compara `Order` local × snapshot; ações chamam
    `OrdersRepository.resolveKeepMine/resolveUseServer` e disparam a fila.
 
-**Rotas**: `/login`, `/pedidos`, `/pedidos/novo`, `/pedidos/:id`, `/pedidos/:id/editar`,
+**Rotas**: `/` (carregando a sessão), `/login`, `/pedidos`, `/pedidos/novo`, `/pedidos/:id`, `/pedidos/:id/editar`,
 `/pedidos/:id/conflito` (`:id` = id local).
 
 ## Estratégia de testes (R11, R10, princípio V)

@@ -51,7 +51,7 @@ A chave entra só no build; o app nunca a exibe nem pede.
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build
 flutter run --dart-define-from-file=env.json
 ```
 
@@ -64,7 +64,7 @@ flutter test             # unitários + migração v1→v2
 ```
 
 Após mudar tabelas: `dart run drift_dev make-migrations` (gera o dump do schema em
-`drift_schemas/` e os helpers de teste).
+`drift_schemas/app_database/` e os helpers de teste).
 
 ## 5. Validação manual (emulador, incluindo modo avião)
 

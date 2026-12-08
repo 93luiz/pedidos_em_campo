@@ -7,3 +7,5 @@ targets:
             app_database: lib/core/database/app_database.dart
           schema_dir: drift_schemas/
           test_dir: test/generated_migrations/
+          # Texto ISO 8601 preserva o UTC das datas da API.
+          store_date_time_values_as_text: true
