@@ -1,31 +1,69 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connectivity/connectivity_service.dart';
 import '../../../core/network/api_failure.dart';
+import '../../../core/utils/clock.dart';
 import '../../auth/domain/session.dart';
 import '../../auth/presentation/session_notifier.dart';
 import '../../customers/data/customers_repository.dart';
 import '../../orders/presentation/orders_list_notifier.dart';
 import '../../products/data/products_repository.dart';
+import '../data/sync_queue_dao.dart';
+import '../domain/sync_processor.dart';
 
-/// Atualiza o banco a partir do servidor em segundo plano.
+/// Decide quando sincronizar, sem o vendedor precisar tocar no app.
 ///
-/// Roda após o login e ao abrir o app já autenticado, se houver rede:
-/// catálogo (clientes e produtos) e a primeira página de pedidos.
-/// Falhas não interrompem nada: a interface segue com o que está salvo.
+/// - [kick]: envia a fila. Roda ao autenticar, a cada pendência nova, ao
+///   voltar ao primeiro plano, quando a conexão volta e no `Timer` do
+///   próximo `next_attempt_at`.
+/// - [refreshFromServer]: catálogo e primeira página de pedidos, após o
+///   login, ao abrir o app e quando a conexão volta.
 class SyncTrigger {
   SyncTrigger(this._ref);
 
   final Ref _ref;
-  bool _running = false;
+  bool _refreshing = false;
+  Timer? _timer;
 
-  Future<void> run() async {
-    if (_running) return;
-    final user = _ref.read(currentUserProvider);
+  String? get _userUuid => _ref.read(currentUserProvider)?.uuid;
+
+  Future<bool> _isOnline() => _ref.read(connectivityServiceProvider).isOnline();
+
+  /// Envia as pendências do usuário logado, se houver rede.
+  Future<void> kick() async {
+    final user = _userUuid;
+    if (user == null || !await _isOnline()) return;
+    final processor = _ref.read(syncProcessorProvider);
+    await processor.run(user);
+    await _scheduleNext(user, processor);
+  }
+
+  /// "Tentar agora": libera as entradas em backoff e envia. Devolve `false`
+  /// sem rede, para a tela avisar.
+  Future<bool> retryNow() async {
+    final user = _userUuid;
+    if (user == null) return false;
+    if (!await _isOnline()) return false;
+    await _ref.read(syncQueueDaoProvider).resetBackoff(user);
+    await kick();
+    return true;
+  }
+
+  /// A conexão voltou: o backoff acumulado offline não deve atrasar o envio
+  /// (SC-003, primeira pendência em até 30 s).
+  Future<void> onReconnected() async {
+    final user = _userUuid;
     if (user == null) return;
-    if (!await _ref.read(connectivityServiceProvider).isOnline()) return;
+    await _ref.read(syncQueueDaoProvider).resetBackoff(user);
+    await Future.wait([kick(), refreshFromServer()]);
+  }
 
-    _running = true;
+  Future<void> refreshFromServer() async {
+    if (_refreshing || _userUuid == null || !await _isOnline()) return;
+    _refreshing = true;
     try {
       await Future.wait([
         _quietly(_ref.read(customersRepositoryProvider).refresh),
@@ -33,9 +71,19 @@ class SyncTrigger {
         _quietly(_ref.read(ordersListProvider.notifier).refresh),
       ]);
     } finally {
-      _running = false;
+      _refreshing = false;
     }
   }
+
+  Future<void> _scheduleNext(String user, SyncProcessor processor) async {
+    _timer?.cancel();
+    final wakeUp = await processor.nextWakeUp(user);
+    if (wakeUp == null || _userUuid != user) return;
+    final delay = wakeUp.difference(_ref.read(clockProvider)().toUtc());
+    _timer = Timer(delay.isNegative ? Duration.zero : delay, kick);
+  }
+
+  void cancelTimer() => _timer?.cancel();
 
   static Future<void> _quietly(Future<Object?> Function() task) async {
     try {
@@ -48,8 +96,32 @@ class SyncTrigger {
 
 final syncTriggerProvider = Provider<SyncTrigger>((ref) {
   final trigger = SyncTrigger(ref);
+  StreamSubscription<int?>? newEntries;
+
   ref.listen<AppUser?>(currentUserProvider, (previous, next) {
-    if (next != null && next.uuid != previous?.uuid) trigger.run();
+    newEntries?.cancel();
+    trigger.cancelTimer();
+    if (next == null) return;
+    // A primeira leitura já dispara: abrir o app ou entrar retoma a fila
+    // (FR-004). Depois, cada pendência nova dispara o envio.
+    newEntries = ref
+        .read(syncQueueDaoProvider)
+        .watchNewestEntryId(next.uuid)
+        .listen((_) => trigger.kick());
+    if (next.uuid != previous?.uuid) trigger.refreshFromServer();
   }, fireImmediately: true);
+
+  final reconnected = ref
+      .read(connectivityServiceProvider)
+      .becameOnline
+      .listen((_) => trigger.onReconnected());
+  final lifecycle = AppLifecycleListener(onResume: trigger.kick);
+
+  ref.onDispose(() {
+    newEntries?.cancel();
+    reconnected.cancel();
+    lifecycle.dispose();
+    trigger.cancelTimer();
+  });
   return trigger;
 });

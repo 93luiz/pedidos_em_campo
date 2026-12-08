@@ -1001,6 +1001,28 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _serverSnapshotMeta = const VerificationMeta(
+    'serverSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> serverSnapshot = GeneratedColumn<String>(
+    'server_snapshot',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncErrorMeta = const VerificationMeta(
+    'syncError',
+  );
+  @override
+  late final GeneratedColumn<String> syncError = GeneratedColumn<String>(
+    'sync_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1019,6 +1041,8 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     itemsLoaded,
     createdAt,
     updatedAt,
+    serverSnapshot,
+    syncError,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1160,6 +1184,21 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('server_snapshot')) {
+      context.handle(
+        _serverSnapshotMeta,
+        serverSnapshot.isAcceptableOrUnknown(
+          data['server_snapshot']!,
+          _serverSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sync_error')) {
+      context.handle(
+        _syncErrorMeta,
+        syncError.isAcceptableOrUnknown(data['sync_error']!, _syncErrorMeta),
+      );
+    }
     return context;
   }
 
@@ -1237,6 +1276,14 @@ class $OrdersTable extends Orders with TableInfo<$OrdersTable, OrderRow> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      serverSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_snapshot'],
+      ),
+      syncError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sync_error'],
+      ),
     );
   }
 
@@ -1278,6 +1325,12 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
   final bool itemsLoaded;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// v2: JSON do `OrderResource` buscado após um 409 (conflito).
+  final String? serverSnapshot;
+
+  /// v2: JSON com o motivo da recusa (422/403/404) exibido ao vendedor.
+  final String? syncError;
   const OrderRow({
     required this.id,
     this.serverUuid,
@@ -1295,6 +1348,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     required this.itemsLoaded,
     required this.createdAt,
     required this.updatedAt,
+    this.serverSnapshot,
+    this.syncError,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1325,6 +1380,12 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     map['items_loaded'] = Variable<bool>(itemsLoaded);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || serverSnapshot != null) {
+      map['server_snapshot'] = Variable<String>(serverSnapshot);
+    }
+    if (!nullToAbsent || syncError != null) {
+      map['sync_error'] = Variable<String>(syncError);
+    }
     return map;
   }
 
@@ -1356,6 +1417,12 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       itemsLoaded: Value(itemsLoaded),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      serverSnapshot: serverSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSnapshot),
+      syncError: syncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncError),
     );
   }
 
@@ -1381,6 +1448,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       itemsLoaded: serializer.fromJson<bool>(json['itemsLoaded']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      serverSnapshot: serializer.fromJson<String?>(json['serverSnapshot']),
+      syncError: serializer.fromJson<String?>(json['syncError']),
     );
   }
   @override
@@ -1403,6 +1472,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
       'itemsLoaded': serializer.toJson<bool>(itemsLoaded),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'serverSnapshot': serializer.toJson<String?>(serverSnapshot),
+      'syncError': serializer.toJson<String?>(syncError),
     };
   }
 
@@ -1423,6 +1494,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     bool? itemsLoaded,
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<String?> serverSnapshot = const Value.absent(),
+    Value<String?> syncError = const Value.absent(),
   }) => OrderRow(
     id: id ?? this.id,
     serverUuid: serverUuid.present ? serverUuid.value : this.serverUuid,
@@ -1442,6 +1515,10 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     itemsLoaded: itemsLoaded ?? this.itemsLoaded,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    serverSnapshot: serverSnapshot.present
+        ? serverSnapshot.value
+        : this.serverSnapshot,
+    syncError: syncError.present ? syncError.value : this.syncError,
   );
   OrderRow copyWithCompanion(OrdersCompanion data) {
     return OrderRow(
@@ -1481,6 +1558,10 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           : this.itemsLoaded,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      serverSnapshot: data.serverSnapshot.present
+          ? data.serverSnapshot.value
+          : this.serverSnapshot,
+      syncError: data.syncError.present ? data.syncError.value : this.syncError,
     );
   }
 
@@ -1502,7 +1583,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           ..write('syncStatus: $syncStatus, ')
           ..write('itemsLoaded: $itemsLoaded, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('serverSnapshot: $serverSnapshot, ')
+          ..write('syncError: $syncError')
           ..write(')'))
         .toString();
   }
@@ -1525,6 +1608,8 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
     itemsLoaded,
     createdAt,
     updatedAt,
+    serverSnapshot,
+    syncError,
   );
   @override
   bool operator ==(Object other) =>
@@ -1545,7 +1630,9 @@ class OrderRow extends DataClass implements Insertable<OrderRow> {
           other.syncStatus == this.syncStatus &&
           other.itemsLoaded == this.itemsLoaded &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.serverSnapshot == this.serverSnapshot &&
+          other.syncError == this.syncError);
 }
 
 class OrdersCompanion extends UpdateCompanion<OrderRow> {
@@ -1565,6 +1652,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
   final Value<bool> itemsLoaded;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<String?> serverSnapshot;
+  final Value<String?> syncError;
   final Value<int> rowid;
   const OrdersCompanion({
     this.id = const Value.absent(),
@@ -1583,6 +1672,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     this.itemsLoaded = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.serverSnapshot = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   OrdersCompanion.insert({
@@ -1602,6 +1693,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     this.itemsLoaded = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.serverSnapshot = const Value.absent(),
+    this.syncError = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        userUuid = Value(userUuid),
@@ -1630,6 +1723,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Expression<bool>? itemsLoaded,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? serverSnapshot,
+    Expression<String>? syncError,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1649,6 +1744,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       if (itemsLoaded != null) 'items_loaded': itemsLoaded,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (serverSnapshot != null) 'server_snapshot': serverSnapshot,
+      if (syncError != null) 'sync_error': syncError,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1670,6 +1767,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     Value<bool>? itemsLoaded,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<String?>? serverSnapshot,
+    Value<String?>? syncError,
     Value<int>? rowid,
   }) {
     return OrdersCompanion(
@@ -1689,6 +1788,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
       itemsLoaded: itemsLoaded ?? this.itemsLoaded,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      serverSnapshot: serverSnapshot ?? this.serverSnapshot,
+      syncError: syncError ?? this.syncError,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1744,6 +1845,12 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (serverSnapshot.present) {
+      map['server_snapshot'] = Variable<String>(serverSnapshot.value);
+    }
+    if (syncError.present) {
+      map['sync_error'] = Variable<String>(syncError.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1769,6 +1876,8 @@ class OrdersCompanion extends UpdateCompanion<OrderRow> {
           ..write('itemsLoaded: $itemsLoaded, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('serverSnapshot: $serverSnapshot, ')
+          ..write('syncError: $syncError, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2404,6 +2513,18 @@ class $SyncQueueTable extends SyncQueue
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta(
+    'nextAttemptAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextAttemptAt =
+      GeneratedColumn<DateTime>(
+        'next_attempt_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2414,6 +2535,7 @@ class $SyncQueueTable extends SyncQueue
     attempts,
     lastError,
     createdAt,
+    nextAttemptAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2482,6 +2604,15 @@ class $SyncQueueTable extends SyncQueue
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('next_attempt_at')) {
+      context.handle(
+        _nextAttemptAtMeta,
+        nextAttemptAt.isAcceptableOrUnknown(
+          data['next_attempt_at']!,
+          _nextAttemptAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2523,6 +2654,10 @@ class $SyncQueueTable extends SyncQueue
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      nextAttemptAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_attempt_at'],
+      ),
     );
   }
 
@@ -2553,6 +2688,9 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
   /// Último erro técnico, sem headers nem segredos.
   final String? lastError;
   final DateTime createdAt;
+
+  /// v2: backoff; nulo = pode enviar já.
+  final DateTime? nextAttemptAt;
   const SyncQueueRow({
     required this.id,
     required this.orderId,
@@ -2562,6 +2700,7 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
     required this.attempts,
     this.lastError,
     required this.createdAt,
+    this.nextAttemptAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2576,6 +2715,9 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
       map['last_error'] = Variable<String>(lastError);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || nextAttemptAt != null) {
+      map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt);
+    }
     return map;
   }
 
@@ -2591,6 +2733,9 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
           ? const Value.absent()
           : Value(lastError),
       createdAt: Value(createdAt),
+      nextAttemptAt: nextAttemptAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nextAttemptAt),
     );
   }
 
@@ -2608,6 +2753,7 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
       attempts: serializer.fromJson<int>(json['attempts']),
       lastError: serializer.fromJson<String?>(json['lastError']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      nextAttemptAt: serializer.fromJson<DateTime?>(json['nextAttemptAt']),
     );
   }
   @override
@@ -2622,6 +2768,7 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
       'attempts': serializer.toJson<int>(attempts),
       'lastError': serializer.toJson<String?>(lastError),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'nextAttemptAt': serializer.toJson<DateTime?>(nextAttemptAt),
     };
   }
 
@@ -2634,6 +2781,7 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
     int? attempts,
     Value<String?> lastError = const Value.absent(),
     DateTime? createdAt,
+    Value<DateTime?> nextAttemptAt = const Value.absent(),
   }) => SyncQueueRow(
     id: id ?? this.id,
     orderId: orderId ?? this.orderId,
@@ -2643,6 +2791,9 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
     attempts: attempts ?? this.attempts,
     lastError: lastError.present ? lastError.value : this.lastError,
     createdAt: createdAt ?? this.createdAt,
+    nextAttemptAt: nextAttemptAt.present
+        ? nextAttemptAt.value
+        : this.nextAttemptAt,
   );
   SyncQueueRow copyWithCompanion(SyncQueueCompanion data) {
     return SyncQueueRow(
@@ -2654,6 +2805,9 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
       lastError: data.lastError.present ? data.lastError.value : this.lastError,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      nextAttemptAt: data.nextAttemptAt.present
+          ? data.nextAttemptAt.value
+          : this.nextAttemptAt,
     );
   }
 
@@ -2667,7 +2821,8 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
           ..write('payload: $payload, ')
           ..write('attempts: $attempts, ')
           ..write('lastError: $lastError, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('nextAttemptAt: $nextAttemptAt')
           ..write(')'))
         .toString();
   }
@@ -2682,6 +2837,7 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
     attempts,
     lastError,
     createdAt,
+    nextAttemptAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -2694,7 +2850,8 @@ class SyncQueueRow extends DataClass implements Insertable<SyncQueueRow> {
           other.payload == this.payload &&
           other.attempts == this.attempts &&
           other.lastError == this.lastError &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.nextAttemptAt == this.nextAttemptAt);
 }
 
 class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
@@ -2706,6 +2863,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
   final Value<int> attempts;
   final Value<String?> lastError;
   final Value<DateTime> createdAt;
+  final Value<DateTime?> nextAttemptAt;
   const SyncQueueCompanion({
     this.id = const Value.absent(),
     this.orderId = const Value.absent(),
@@ -2715,6 +2873,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
     this.attempts = const Value.absent(),
     this.lastError = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
   });
   SyncQueueCompanion.insert({
     this.id = const Value.absent(),
@@ -2725,6 +2884,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
     this.attempts = const Value.absent(),
     this.lastError = const Value.absent(),
     required DateTime createdAt,
+    this.nextAttemptAt = const Value.absent(),
   }) : orderId = Value(orderId),
        userUuid = Value(userUuid),
        operation = Value(operation),
@@ -2739,6 +2899,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
     Expression<int>? attempts,
     Expression<String>? lastError,
     Expression<DateTime>? createdAt,
+    Expression<DateTime>? nextAttemptAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2749,6 +2910,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
       if (attempts != null) 'attempts': attempts,
       if (lastError != null) 'last_error': lastError,
       if (createdAt != null) 'created_at': createdAt,
+      if (nextAttemptAt != null) 'next_attempt_at': nextAttemptAt,
     });
   }
 
@@ -2761,6 +2923,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
     Value<int>? attempts,
     Value<String?>? lastError,
     Value<DateTime>? createdAt,
+    Value<DateTime?>? nextAttemptAt,
   }) {
     return SyncQueueCompanion(
       id: id ?? this.id,
@@ -2771,6 +2934,7 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
       attempts: attempts ?? this.attempts,
       lastError: lastError ?? this.lastError,
       createdAt: createdAt ?? this.createdAt,
+      nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
     );
   }
 
@@ -2801,6 +2965,9 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (nextAttemptAt.present) {
+      map['next_attempt_at'] = Variable<DateTime>(nextAttemptAt.value);
+    }
     return map;
   }
 
@@ -2814,7 +2981,8 @@ class SyncQueueCompanion extends UpdateCompanion<SyncQueueRow> {
           ..write('payload: $payload, ')
           ..write('attempts: $attempts, ')
           ..write('lastError: $lastError, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('nextAttemptAt: $nextAttemptAt')
           ..write(')'))
         .toString();
   }
@@ -3327,6 +3495,8 @@ typedef $$OrdersTableCreateCompanionBuilder = OrdersCompanion Function({
   Value<bool> itemsLoaded,
   required DateTime createdAt,
   required DateTime updatedAt,
+  Value<String?> serverSnapshot,
+  Value<String?> syncError,
   Value<int> rowid,
 });
 typedef $$OrdersTableUpdateCompanionBuilder = OrdersCompanion Function({
@@ -3346,6 +3516,8 @@ typedef $$OrdersTableUpdateCompanionBuilder = OrdersCompanion Function({
   Value<bool> itemsLoaded,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
+  Value<String?> serverSnapshot,
+  Value<String?> syncError,
   Value<int> rowid,
 });
 
@@ -3476,6 +3648,16 @@ class $$OrdersTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverSnapshot => $composableBuilder(
+    column: $table.serverSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get syncError => $composableBuilder(
+    column: $table.syncError,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3618,6 +3800,16 @@ class $$OrdersTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get serverSnapshot => $composableBuilder(
+    column: $table.serverSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get syncError => $composableBuilder(
+    column: $table.syncError,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$OrdersTableAnnotationComposer
@@ -3696,6 +3888,14 @@ class $$OrdersTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get serverSnapshot => $composableBuilder(
+    column: $table.serverSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get syncError =>
+      $composableBuilder(column: $table.syncError, builder: (column) => column);
 
   Expression<T> orderItemsRefs<T extends Object>(
     Expression<T> Function($$OrderItemsTableAnnotationComposer a) f,
@@ -3792,6 +3992,8 @@ class $$OrdersTableTableManager
                 Value<bool> itemsLoaded = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> serverSnapshot = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OrdersCompanion(
                 id: id,
@@ -3810,6 +4012,8 @@ class $$OrdersTableTableManager
                 itemsLoaded: itemsLoaded,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                serverSnapshot: serverSnapshot,
+                syncError: syncError,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3830,6 +4034,8 @@ class $$OrdersTableTableManager
                 Value<bool> itemsLoaded = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<String?> serverSnapshot = const Value.absent(),
+                Value<String?> syncError = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => OrdersCompanion.insert(
                 id: id,
@@ -3848,6 +4054,8 @@ class $$OrdersTableTableManager
                 itemsLoaded: itemsLoaded,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                serverSnapshot: serverSnapshot,
+                syncError: syncError,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4312,6 +4520,7 @@ typedef $$SyncQueueTableCreateCompanionBuilder = SyncQueueCompanion Function({
   Value<int> attempts,
   Value<String?> lastError,
   required DateTime createdAt,
+  Value<DateTime?> nextAttemptAt,
 });
 typedef $$SyncQueueTableUpdateCompanionBuilder = SyncQueueCompanion Function({
   Value<int> id,
@@ -4322,6 +4531,7 @@ typedef $$SyncQueueTableUpdateCompanionBuilder = SyncQueueCompanion Function({
   Value<int> attempts,
   Value<String?> lastError,
   Value<DateTime> createdAt,
+  Value<DateTime?> nextAttemptAt,
 });
 
 final class $$SyncQueueTableReferences
@@ -4387,6 +4597,11 @@ class $$SyncQueueTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4458,6 +4673,11 @@ class $$SyncQueueTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$OrdersTableOrderingComposer get orderId {
     final $$OrdersTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -4511,6 +4731,11 @@ class $$SyncQueueTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextAttemptAt => $composableBuilder(
+    column: $table.nextAttemptAt,
+    builder: (column) => column,
+  );
 
   $$OrdersTableAnnotationComposer get orderId {
     final $$OrdersTableAnnotationComposer composer = $composerBuilder(
@@ -4572,6 +4797,7 @@ class $$SyncQueueTableTableManager
                 Value<int> attempts = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
               }) => SyncQueueCompanion(
                 id: id,
                 orderId: orderId,
@@ -4581,6 +4807,7 @@ class $$SyncQueueTableTableManager
                 attempts: attempts,
                 lastError: lastError,
                 createdAt: createdAt,
+                nextAttemptAt: nextAttemptAt,
               ),
           createCompanionCallback:
               ({
@@ -4592,6 +4819,7 @@ class $$SyncQueueTableTableManager
                 Value<int> attempts = const Value.absent(),
                 Value<String?> lastError = const Value.absent(),
                 required DateTime createdAt,
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
               }) => SyncQueueCompanion.insert(
                 id: id,
                 orderId: orderId,
@@ -4601,6 +4829,7 @@ class $$SyncQueueTableTableManager
                 attempts: attempts,
                 lastError: lastError,
                 createdAt: createdAt,
+                nextAttemptAt: nextAttemptAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

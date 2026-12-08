@@ -7,6 +7,7 @@ import '../../../core/network/api_failure.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/money.dart';
 import '../../auth/presentation/session_notifier.dart';
+import '../../sync/domain/sync_error.dart';
 import '../data/orders_repository.dart';
 import '../domain/order.dart';
 import '../domain/order_draft.dart';
@@ -108,6 +109,61 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
     }
   }
 
+  Future<void> _discard(Order order) async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    final removesOrder =
+        order.serverUuid == null ||
+        order.syncError?.kind == SyncErrorKind.notFound;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Descartar a alteração?'),
+        content: Text(
+          removesOrder
+              ? 'O pedido será removido deste aparelho. Essa ação não pode '
+                    'ser desfeita.'
+              : 'Suas alterações não enviadas serão perdidas e o pedido volta '
+                    'a ficar como está no servidor.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Descartar'),
+          ),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false)) return;
+
+    try {
+      await ref
+          .read(ordersRepositoryProvider)
+          .discardLocalChanges(user, order.id);
+      if (mounted && removesOrder) context.pop();
+    } on ApiFailure catch (failure) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Não foi possível buscar a versão do servidor. '
+              '${failure.message}',
+            ),
+          ),
+        );
+      }
+    } on OrderWriteException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(orderDetailProvider(widget.orderId));
@@ -117,7 +173,7 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
         order != null && OrdersRepository.editBlockedReason(order) == null;
     final transitions = order == null || user == null
         ? const <OrderStatus>[]
-        : order.syncStatus == SyncStatus.conflict
+        : order.syncStatus == SyncStatus.conflict || order.syncError != null
         ? const <OrderStatus>[]
         : allowedTransitions(order.status, user, order.sellerUuid);
 
@@ -172,6 +228,10 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
           downloading: _downloading,
           downloadError: _downloadError,
           onRetry: _download,
+          onFix: canEdit
+              ? () => context.push(AppRoutes.editOrder(order.id))
+              : null,
+          onDiscard: () => _discard(order),
         ),
         AsyncData() => const _Message(
           icon: Icons.search_off,
@@ -199,12 +259,18 @@ class _OrderView extends StatelessWidget {
     required this.downloading,
     required this.downloadError,
     required this.onRetry,
+    required this.onFix,
+    required this.onDiscard,
   });
 
   final Order order;
   final bool downloading;
   final ApiFailure? downloadError;
   final VoidCallback onRetry;
+
+  /// `null` quando a recusa não pode ser corrigida.
+  final VoidCallback? onFix;
+  final VoidCallback onDiscard;
 
   @override
   Widget build(BuildContext context) {
@@ -230,6 +296,14 @@ class _OrderView extends StatelessWidget {
         if (order.sellerName case final seller?) ...[
           const SizedBox(height: 4),
           Text('Vendedor: $seller', style: theme.textTheme.bodySmall),
+        ],
+        if (order.syncError case final error?) ...[
+          const SizedBox(height: 12),
+          _SyncErrorCard(
+            error: error,
+            onFix: error.canFix ? onFix : null,
+            onDiscard: onDiscard,
+          ),
         ],
         if (downloadError case final error?) ...[
           const SizedBox(height: 12),
@@ -331,4 +405,82 @@ class _Message extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Recusa do servidor que retém o pedido (US4-6): motivo e o que fazer.
+class _SyncErrorCard extends StatelessWidget {
+  const _SyncErrorCard({
+    required this.error,
+    required this.onFix,
+    required this.onDiscard,
+  });
+
+  final SyncError error;
+  final VoidCallback? onFix;
+  final VoidCallback onDiscard;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final title = switch (error.kind) {
+      SyncErrorKind.notFound => 'Pedido excluído no servidor',
+      SyncErrorKind.forbidden => 'O servidor não permitiu esta alteração',
+      SyncErrorKind.validation => 'O servidor recusou esta alteração',
+    };
+    final fieldMessages = [
+      for (final messages in error.fieldErrors.values) ...messages,
+    ];
+
+    return Card(
+      color: scheme.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.report_outlined, color: scheme.onErrorContainer),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(color: scheme.onErrorContainer),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error.message,
+              style: TextStyle(color: scheme.onErrorContainer),
+            ),
+            for (final message in fieldMessages)
+              Text(
+                '• $message',
+                style: TextStyle(color: scheme.onErrorContainer),
+              ),
+            const SizedBox(height: 4),
+            Text(
+              'Os outros pedidos continuam sendo enviados normalmente.',
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: scheme.onErrorContainer),
+            ),
+            OverflowBar(
+              alignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: onDiscard,
+                  child: const Text('Descartar alteração'),
+                ),
+                if (onFix != null)
+                  FilledButton(onPressed: onFix, child: const Text('Corrigir')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

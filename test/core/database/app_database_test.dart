@@ -23,8 +23,8 @@ void main() {
         ),
       );
 
-  test('R10: schema v1 cria todas as tabelas', () async {
-    expect(db.schemaVersion, 1);
+  test('R10: banco novo cria todas as tabelas na versão atual', () async {
+    expect(db.schemaVersion, 2);
     final rows = await db
         .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
         .get();

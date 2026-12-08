@@ -171,22 +171,22 @@ implementação e confirme que falha.
 
 ### Testes da US4
 
-- [ ] T063 [P] [US4] Testar migração em `test/core/database/migration_test.dart` com `SchemaVerifier` (`R10: v1→v2 preserva pedidos, itens e fila`, `R10: colunas novas começam nulas`, `R10: schema v2 migrado é igual ao criado do zero`)
-- [ ] T064 [P] [US4] Testar backoff em `test/features/sync/backoff_test.dart` (`R6: intervalo cresce e para em 300 s`, `R6: 429 usa Retry-After`)
-- [ ] T065 [P] [US4] Testar `SyncProcessor` em `test/features/sync/sync_processor_test.dart` (`R6: create grava server_uuid, versão e itens do servidor`, `R6: entradas do mesmo pedido saem em ordem`, `R6: create seguido de status usa a versão atualizada`, `R6: falha de rede mantém a entrada e agenda nova tentativa`, `R2: 401 limpa só o token e preserva fila e pedidos`, `R6: 422 grava sync_error sem travar outros pedidos`, `R6: 404 marca pedido excluído no servidor`, `R6: ignora entradas de outro usuário`, `R6: duas chamadas simultâneas rodam uma vez`)
-- [ ] T066 [P] [US4] Testar descarte e correção em `test/features/orders/orders_repository_sync_error_test.dart` (`R6: corrigir pedido recusado reescreve a entrada bloqueada`, `R6: descartar restaura a versão do servidor`, `R6: descartar pedido nunca criado apaga o pedido local`)
+- [X] T063 [P] [US4] Testar migração em `test/core/database/migration_test.dart` com `SchemaVerifier` (`R10: v1→v2 preserva pedidos, itens e fila`, `R10: colunas novas começam nulas`, `R10: schema v2 migrado é igual ao criado do zero`)
+- [X] T064 [P] [US4] Testar backoff em `test/features/sync/backoff_test.dart` (`R6: intervalo cresce e para em 300 s`, `R6: 429 usa Retry-After`)
+- [X] T065 [P] [US4] Testar `SyncProcessor` em `test/features/sync/sync_processor_test.dart` (`R6: create grava server_uuid, versão e itens do servidor`, `R6: entradas do mesmo pedido saem em ordem`, `R6: create seguido de status usa a versão atualizada`, `R6: falha de rede mantém a entrada e agenda nova tentativa`, `R2: 401 limpa só o token e preserva fila e pedidos`, `R6: 422 grava sync_error sem travar outros pedidos`, `R6: 404 marca pedido excluído no servidor`, `R6: ignora entradas de outro usuário`, `R6: duas chamadas simultâneas rodam uma vez`)
+- [X] T066 [P] [US4] Testar descarte e correção em `test/features/orders/orders_repository_sync_error_test.dart` (`R6: corrigir pedido recusado reescreve a entrada bloqueada`, `R6: descartar restaura a versão do servidor`, `R6: descartar pedido nunca criado apaga o pedido local`)
 
 ### Implementação da US4
 
-- [ ] T067 [US4] Subir o schema para v2: adicionar data-model.md `orders.server_snapshot`, `orders.sync_error` e `sync_queue.next_attempt_at`, `schemaVersion` 2 e `onUpgrade` com `stepByStep` em `lib/core/database/app_database.dart` e tabelas; rodar `build_runner` e `make-migrations` (gera `drift_schemas/app_database/drift_schema_v2.json` e `test/generated_migrations/`)
-- [ ] T068 [P] [US4] Criar `Backoff` (`min(2^attempts × 2 s, 300 s)` + jitter de até 20%, relógio e random injetáveis) em `lib/features/sync/domain/backoff.dart`
-- [ ] T069 [US4] Adicionar `create`, `update` e `changeStatus` em `lib/features/orders/data/orders_api.dart` (`version` de data-model.md `orders.server_version`)
-- [ ] T070 [US4] Estender `SyncQueueDao` (`nextReadyHeads(userUuid, now)`, `markAttempt`, `scheduleRetry` em data-model.md `sync_queue.next_attempt_at`, `delete`, `nextWakeUp`) e `OrdersDao` (`applyServerResult`, `setSyncError` em data-model.md `orders.sync_error`) em `lib/features/sync/data/sync_queue_dao.dart` e `lib/features/orders/data/orders_dao.dart`
-- [ ] T071 [US4] Criar `SyncProcessor` (single-flight, regras de consumidor de `contracts/sync-queue.md` e tabela de research.md §4 exceto 409, que entra na US5) e `syncProcessorProvider` em `lib/features/sync/domain/sync_processor.dart`
-- [ ] T072 [US4] Completar `SyncTrigger`: rodar ao ficar online, ao autenticar, ao voltar ao primeiro plano (`AppLifecycleListener`), quando `sync_queue` muda e no `Timer` do próximo `next_attempt_at` em `lib/features/sync/presentation/sync_trigger.dart`
-- [ ] T073 [US4] Implementar `OrdersRepository.discardLocalChanges` e correção de pedido recusado (coalescência sobre entrada bloqueada) em `lib/features/orders/data/orders_repository.dart`
-- [ ] T074 [US4] Mostrar `sync_error` no detalhe com "Corrigir" e "Descartar alteração" (com confirmação) e aviso no item da lista em `lib/features/orders/presentation/order_detail_page.dart` e `lib/features/orders/presentation/orders_list_page.dart`
-- [ ] T075 [US4] Adicionar "Tentar agora" (zera `next_attempt_at` e roda o processador) e contador de pendências na lista em `lib/features/orders/presentation/orders_list_page.dart`
+- [X] T067 [US4] Subir o schema para v2: adicionar data-model.md `orders.server_snapshot`, `orders.sync_error` e `sync_queue.next_attempt_at`, `schemaVersion` 2 e `onUpgrade` com `stepByStep` em `lib/core/database/app_database.dart` e tabelas; rodar `build_runner` e `make-migrations` (gera `drift_schemas/app_database/drift_schema_v2.json` e `test/generated_migrations/`)
+- [X] T068 [P] [US4] Criar `Backoff` (`min(2^attempts × 2 s, 300 s)` + jitter de até 20%, relógio e random injetáveis) em `lib/features/sync/domain/backoff.dart`
+- [X] T069 [US4] Adicionar `create`, `update` e `changeStatus` em `lib/features/orders/data/orders_api.dart` (`version` de data-model.md `orders.server_version`)
+- [X] T070 [US4] Estender `SyncQueueDao` (`nextReadyHeads(userUuid, now)`, `markAttempt`, `scheduleRetry` em data-model.md `sync_queue.next_attempt_at`, `delete`, `nextWakeUp`) e `OrdersDao` (`applyServerResult`, `setSyncError` em data-model.md `orders.sync_error`) em `lib/features/sync/data/sync_queue_dao.dart` e `lib/features/orders/data/orders_dao.dart`
+- [X] T071 [US4] Criar `SyncProcessor` (single-flight, regras de consumidor de `contracts/sync-queue.md` e tabela de research.md §4 exceto 409, que entra na US5) e `syncProcessorProvider` em `lib/features/sync/domain/sync_processor.dart`
+- [X] T072 [US4] Completar `SyncTrigger`: rodar ao ficar online, ao autenticar, ao voltar ao primeiro plano (`AppLifecycleListener`), quando `sync_queue` muda e no `Timer` do próximo `next_attempt_at` em `lib/features/sync/presentation/sync_trigger.dart`
+- [X] T073 [US4] Implementar `OrdersRepository.discardLocalChanges` e correção de pedido recusado (coalescência sobre entrada bloqueada) em `lib/features/orders/data/orders_repository.dart`
+- [X] T074 [US4] Mostrar `sync_error` no detalhe com "Corrigir" e "Descartar alteração" (com confirmação) e aviso no item da lista em `lib/features/orders/presentation/order_detail_page.dart` e `lib/features/orders/presentation/orders_list_page.dart`
+- [X] T075 [US4] Adicionar "Tentar agora" (zera `next_attempt_at` e roda o processador) e contador de pendências na lista em `lib/features/orders/presentation/orders_list_page.dart`
 
 **Checkpoint**: sync automático funcionando; commit `feat: fila de sincronização e schema v2`.
 

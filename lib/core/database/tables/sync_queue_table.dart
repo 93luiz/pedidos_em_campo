@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'order_tables.dart';
 
-/// Fila de envio ao servidor (data-model.md `sync_queue.*`, colunas v1).
+/// Fila de envio ao servidor (data-model.md `sync_queue.*`).
 @DataClassName('SyncQueueRow')
 class SyncQueue extends Table {
   /// Define a ordem de envio (FR-019).
@@ -25,4 +25,7 @@ class SyncQueue extends Table {
   /// Último erro técnico, sem headers nem segredos.
   TextColumn get lastError => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
+
+  /// v2: backoff; nulo = pode enviar já.
+  DateTimeColumn get nextAttemptAt => dateTime().nullable()();
 }

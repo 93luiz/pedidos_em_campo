@@ -6,6 +6,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/utils/money.dart';
 import '../../auth/presentation/session_notifier.dart';
 import '../../sync/data/sync_queue_dao.dart';
+import '../../sync/presentation/sync_trigger.dart';
 import '../domain/order.dart';
 import 'orders_list_notifier.dart';
 import 'widgets/sync_badge.dart';
@@ -53,6 +54,21 @@ class _OrdersListPageState extends ConsumerState<OrdersListPage> {
         content: Text(
           'Não foi possível atualizar: ${failure.message} '
           'Os pedidos salvos continuam disponíveis.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _retryNow() async {
+    final sent = await ref.read(syncTriggerProvider).retryNow();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          sent
+              ? 'Tentativa de envio concluída.'
+              : 'Sem conexão. As pendências serão enviadas quando a conexão '
+                    'voltar.',
         ),
       ),
     );
@@ -119,6 +135,12 @@ class _OrdersListPageState extends ConsumerState<OrdersListPage> {
                   ),
                 ),
               ),
+            ),
+          if (pending > 0)
+            IconButton(
+              tooltip: 'Tentar enviar agora',
+              icon: const Icon(Icons.sync),
+              onPressed: _retryNow,
             ),
           IconButton(
             tooltip: 'Sair',
@@ -209,6 +231,24 @@ class _OrderTile extends StatelessWidget {
           children: [
             Text('${order.status.label} · ${formatDate(order.createdAt)}'),
             SyncBadge(status: order.syncStatus),
+            if (order.syncError != null)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.report_outlined,
+                    size: 16,
+                    color: theme.colorScheme.error,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Precisa de atenção',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),

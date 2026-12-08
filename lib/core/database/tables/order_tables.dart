@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// Pedidos locais e baixados do servidor (data-model.md `orders.*`, colunas v1).
+/// Pedidos locais e baixados do servidor (data-model.md `orders.*`).
 @DataClassName('OrderRow')
 @TableIndex(name: 'orders_user_created_at', columns: {#userUuid, #createdAt})
 class Orders extends Table {
@@ -37,6 +37,12 @@ class Orders extends Table {
   BoolColumn get itemsLoaded => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
+
+  /// v2: JSON do `OrderResource` buscado após um 409 (conflito).
+  TextColumn get serverSnapshot => text().nullable()();
+
+  /// v2: JSON com o motivo da recusa (422/403/404) exibido ao vendedor.
+  TextColumn get syncError => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

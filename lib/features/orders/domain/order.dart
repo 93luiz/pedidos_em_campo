@@ -1,3 +1,4 @@
+import '../../sync/domain/sync_error.dart';
 import 'order_item.dart';
 import 'order_status.dart';
 import 'sync_status.dart';
@@ -20,6 +21,7 @@ class Order {
     required this.itemsLoaded,
     required this.createdAt,
     required this.updatedAt,
+    this.syncError,
     this.items = const [],
   });
 
@@ -39,6 +41,9 @@ class Order {
   final bool itemsLoaded;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Recusa do servidor que retém este pedido até o vendedor agir.
+  final SyncError? syncError;
   final List<OrderItem> items;
 
   /// Total calculado com preços locais enquanto não sincroniza (FR-017).

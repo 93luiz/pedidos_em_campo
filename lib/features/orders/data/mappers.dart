@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 
 import '../../../core/database/app_database.dart';
 import '../../../core/utils/money.dart';
+import '../../sync/domain/sync_error.dart';
 import '../domain/order.dart';
 import '../domain/order_item.dart';
 import '../domain/order_status.dart';
@@ -152,6 +153,7 @@ Order orderFromRow(OrderRow row, [List<OrderItemRow> items = const []]) =>
       itemsLoaded: row.itemsLoaded,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+      syncError: SyncError.decode(row.syncError),
       items: [
         for (final item in items)
           OrderItem(

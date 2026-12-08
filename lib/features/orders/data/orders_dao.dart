@@ -178,6 +178,59 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
     await batch((batch) => batch.insertAll(orderItems, items));
   }
 
+  /// Grava a resposta aceita de um envio da fila.
+  ///
+  /// Com [stillPending] (há mais entradas do pedido na fila), só a
+  /// identidade e a versão do servidor são gravadas: o conteúdo local mais
+  /// novo continua na tela até a última entrada ser aceita. Sem pendências,
+  /// os dados do servidor prevalecem (FR-017) e o pedido fica `synced`.
+  Future<void> applyServerResult(
+    String orderId,
+    ServerOrder server, {
+    required bool stillPending,
+  }) async {
+    if (stillPending) {
+      await writeOrder(
+        orderId,
+        OrdersCompanion(
+          serverUuid: Value(server.uuid),
+          serverVersion: Value(server.version),
+          sellerUuid: Value(server.sellerUuid),
+          sellerName: Value(server.sellerName),
+          syncError: const Value(null),
+        ),
+      );
+      return;
+    }
+    final row = await findById(orderId);
+    if (row == null) return;
+    final items = server.items;
+    await (update(orders)..where((o) => o.id.equals(orderId))).write(
+      server
+          .toCompanion(
+            id: orderId,
+            userUuid: row.userUuid,
+            itemsLoaded: items != null,
+          )
+          .copyWith(
+            syncError: const Value(null),
+            serverSnapshot: const Value(null),
+          ),
+    );
+    if (items != null) {
+      await replaceItems(orderId, [
+        for (final item in items) item.toCompanion(orderId),
+      ]);
+    }
+  }
+
+  /// Retém o pedido com o motivo da recusa (data-model.md `orders.sync_error`).
+  Future<void> setSyncError(String orderId, String syncErrorJson) =>
+      writeOrder(orderId, OrdersCompanion(syncError: Value(syncErrorJson)));
+
+  Future<void> deleteOrder(String id) =>
+      (delete(orders)..where((o) => o.id.equals(id))).go();
+
   /// Remove um pedido sincronizado (excluído no servidor); itens vão junto.
   Future<void> deleteSyncedOrder(String id) => (delete(
     orders,

@@ -8,6 +8,7 @@ import '../../../core/network/api_failure.dart';
 import '../../../core/utils/clock.dart';
 import '../../auth/domain/session.dart';
 import '../../sync/data/sync_queue_dao.dart';
+import '../../sync/domain/sync_error.dart';
 import '../../sync/domain/sync_operation.dart';
 import '../domain/order.dart';
 import '../domain/order_draft.dart';
@@ -142,15 +143,19 @@ class OrdersRepository {
           notes: Value(draft.normalizedNotes),
           totalCents: Value(draft.totalCents),
           syncStatus: Value(SyncStatus.pending.name),
+          syncError: const Value(null),
           updatedAt: Value(now),
         ),
       );
       await _dao.replaceItems(orderId, _itemRows(orderId, draft));
+      // Correção de pedido recusado: reescreve a própria entrada retida,
+      // que volta a ser enviada na próxima rodada.
       await _queue.enqueueOrderEdit(
         orderId: orderId,
         userUuid: user.uuid,
         payload: _payload(customer, draft).encode(),
         now: now,
+        replaceAttempted: row.syncError != null,
       );
     });
   }
@@ -164,6 +169,11 @@ class OrdersRepository {
       if (row.syncStatus == SyncStatus.conflict.name) {
         throw const OrderWriteException(
           'Resolva o conflito deste pedido antes de mudar o status.',
+        );
+      }
+      if (row.syncError != null) {
+        throw const OrderWriteException(
+          'Corrija ou descarte a alteração recusada antes de mudar o status.',
         );
       }
       final current = OrderStatus.fromApi(row.status);
@@ -192,9 +202,50 @@ class OrdersRepository {
     });
   }
 
+  /// Descarta as alterações locais retidas (recusa ou conflito).
+  ///
+  /// Pedido que nunca chegou ao servidor, ou que foi excluído lá, é apagado
+  /// do aparelho. Os demais voltam à versão atual do servidor, o que exige
+  /// conexão. Só roda por escolha explícita do vendedor (princípio II).
+  /// Lança [ApiFailure] se não conseguir buscar a versão do servidor.
+  Future<void> discardLocalChanges(AppUser user, String orderId) async {
+    final row = await _ownedRow(user, orderId);
+    final serverUuid = row.serverUuid;
+    final excluded =
+        SyncError.decode(row.syncError)?.kind == SyncErrorKind.notFound;
+
+    if (serverUuid == null || excluded) {
+      await _deleteLocally(orderId);
+      return;
+    }
+    final ServerOrder server;
+    try {
+      server = await _api.show(serverUuid);
+    } on NotFoundFailure {
+      await _deleteLocally(orderId);
+      return;
+    }
+    await _dao.transaction(() async {
+      await _queue.deleteForOrder(orderId);
+      await _dao.applyServerResult(orderId, server, stillPending: false);
+    });
+  }
+
+  Future<void> _deleteLocally(String orderId) => _dao.transaction(() async {
+    await _queue.deleteForOrder(orderId);
+    await _dao.deleteOrder(orderId);
+  });
+
   /// Motivo pelo qual o pedido não pode ser editado, ou `null` se pode.
   static String? editBlockedReason(Order order) {
-    if (order.status != OrderStatus.draft) {
+    final error = order.syncError;
+    if (error != null && !error.canFix) {
+      return 'O servidor recusou este pedido. Só é possível descartar a '
+          'alteração.';
+    }
+    // Pedido recusado por dado inválido pode ser corrigido mesmo que o
+    // status local já seja "enviado" (create recusado antes do status).
+    if (order.status != OrderStatus.draft && error == null) {
       return 'Só pedidos em rascunho podem ser editados.';
     }
     if (order.syncStatus == SyncStatus.conflict) {

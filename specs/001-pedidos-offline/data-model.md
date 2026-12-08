@@ -58,7 +58,7 @@ com `SchemaVerifier` a partir de dados reais da v1.
 | `created_at` | DATETIME | ordenação da lista (desc) |
 | `updated_at` | DATETIME | |
 | `server_snapshot` | TEXT? (**v2**) | JSON do `OrderResource` buscado após 409 |
-| `sync_error` | TEXT? (**v2**) | motivo de recusa (422/403/404) exibido ao vendedor |
+| `sync_error` | TEXT? (**v2**) | JSON `{kind, operation, message, errors}` da recusa (422/403/404) exibido ao vendedor |
 
 Índices: `UNIQUE(user_uuid, server_uuid)`; `(user_uuid, created_at DESC)`.
 

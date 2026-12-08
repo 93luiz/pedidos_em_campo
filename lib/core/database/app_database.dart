@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_database.steps.dart';
 import 'tables/catalog_tables.dart';
 import 'tables/order_tables.dart';
 import 'tables/sync_queue_table.dart';
@@ -18,11 +19,20 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'pedidos_em_campo'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
+    // Nunca destructiveFallback: pedidos e fila sobrevivem a toda migração
+    // (princípio II). Cada passo é testado em migration_test.dart.
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.addColumn(schema.orders, schema.orders.serverSnapshot);
+        await m.addColumn(schema.orders, schema.orders.syncError);
+        await m.addColumn(schema.syncQueue, schema.syncQueue.nextAttemptAt);
+      },
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

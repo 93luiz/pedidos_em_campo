@@ -7,6 +7,7 @@ import '../../../core/router/app_router.dart';
 import '../../../core/utils/money.dart';
 import '../../customers/presentation/customer_picker.dart';
 import '../../products/presentation/product_picker.dart';
+import '../../sync/presentation/sync_trigger.dart';
 import '../domain/order_draft.dart';
 import 'order_form_notifier.dart';
 
@@ -21,6 +22,9 @@ class OrderFormPage extends ConsumerWidget {
   Future<void> _save(BuildContext context, WidgetRef ref) async {
     final id = await ref.read(orderFormProvider(orderId).notifier).save();
     if (id == null || !context.mounted) return;
+    // A correção de um pedido recusado reescreve uma entrada existente, sem
+    // criar outra; o envio é disparado aqui.
+    ref.read(syncTriggerProvider).kick();
 
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(

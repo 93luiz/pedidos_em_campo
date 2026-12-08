@@ -18,7 +18,10 @@ Contrato entre `OrdersRepository` (produtor) e `SyncProcessor` (consumidor). Tab
 1. Escrita do pedido e entrada da fila na **mesma transação**.
 2. **Coalescência**: se a última entrada do pedido tem a mesma operação (`create` ou `update`) e
    (`attempts = 0` ou o pedido tem `sync_error`), o payload é substituído; senão, nova entrada.
-   Editar um pedido com `create` ainda não tentado reescreve o `create`.
+   Editar um pedido com `create` ainda não tentado reescreve o `create`. Na correção de um
+   pedido retido por recusa, a entrada reescrita é a retida (a primeira do pedido), mesmo que
+   haja um `status` depois dela.
+   Mudar o status de um pedido retido (recusa ou conflito) é bloqueado até ele ser resolvido.
 3. Toda escrita marca `orders.sync_status = pending` e limpa `sync_error`.
 4. Após a transação, notifica o processador (`SyncTrigger.kick()`).
 
@@ -31,6 +34,11 @@ Contrato entre `OrdersRepository` (produtor) e `SyncProcessor` (consumidor). Tab
 4. Resultado por resposta: tabela da seção 4 de [research.md](../research.md).
 5. Backoff: `min(2^attempts × 2 s, 300 s)` + jitter de até 20%; 429 usa `Retry-After`.
 6. Ao terminar, agenda `Timer` para o menor `next_attempt_at` pendente.
+7. Sem rede ou 429 encerram a rodada; 5xx agenda o backoff daquele pedido e segue com os demais.
+8. Quando a conexão volta (ou em "Tentar agora"), `next_attempt_at` é zerado: o backoff
+   acumulado offline não atrasa o envio (SC-003).
+9. Resposta aceita com outras entradas do pedido ainda na fila grava só `server_uuid` e versão;
+   o conteúdo do servidor só substitui o local quando a última entrada é aceita.
 
 ## Invariantes (verificados em testes)
 
