@@ -295,22 +295,70 @@ void main() {
     expect(await entries(), hasLength(1));
   });
 
-  test('R8: 409 marca o pedido em conflito e retém a fila', () async {
-    await insertTestOrder(db, serverUuid: 'srv-9', syncStatus: 'synced');
-    await (db.update(db.orders)..where((o) => o.id.equals('local-1'))).write(
+  Future<void> editedSyncedOrder({
+    String id = 'local-1',
+    String uuid = 'srv-9',
+  }) async {
+    await insertTestOrder(db, id: id, serverUuid: uuid, syncStatus: 'synced');
+    await (db.update(db.orders)..where((o) => o.id.equals(id))).write(
       const OrdersCompanion(itemsLoaded: Value(true), serverVersion: Value(2)),
     );
-    await repository.updateDraft(testSeller, 'local-1', draft());
+    await repository.updateDraft(testSeller, id, draft());
+  }
+
+  test('R8: 409 busca o pedido, grava snapshot e marca conflito', () async {
+    await editedSyncedOrder();
     when(() => api.update(any(), any(), version: any(named: 'version')))
         .thenThrow(const ConflictFailure('Versão desatualizada'));
+    when(() => api.show('srv-9')).thenAnswer(
+      (_) async => server(uuid: 'srv-9', version: 5, total: '99.00'),
+    );
 
     await processor.run(testSeller.uuid);
     await processor.run(testSeller.uuid);
 
-    expect((await row('local-1')).syncStatus, 'conflict');
+    final saved = await row('local-1');
+    expect(saved.syncStatus, 'conflict');
+    final snapshot = ServerOrder.decode(saved.serverSnapshot)!;
+    expect(snapshot.version, 5);
+    expect(snapshot.totalCents, 9900);
+    expect(snapshot.items, hasLength(1));
+    expect(saved.serverVersion, 2, reason: 'versão local só muda na escolha');
     expect(await entries(), hasLength(1));
     verify(() => api.update(any(), any(), version: any(named: 'version')))
         .called(1);
+  });
+
+  test('R8: conflito retém só aquele pedido', () async {
+    await editedSyncedOrder(id: 'baixado-1');
+    final other = await repository.createDraft(
+      testSeller,
+      draft(customer: 'b'),
+    );
+    when(() => api.update(any(), any(), version: any(named: 'version')))
+        .thenThrow(const ConflictFailure('Versão desatualizada'));
+    when(() => api.show(any())).thenAnswer((_) async => server(uuid: 'srv-9'));
+    when(() => api.create(any()))
+        .thenAnswer((_) async => server(uuid: 'srv-b'));
+
+    await processor.run(testSeller.uuid);
+
+    expect((await row('baixado-1')).syncStatus, 'conflict');
+    expect((await row(other)).syncStatus, 'synced');
+  });
+
+  test('R8: 409 com GET falhando mantém conflito sem snapshot', () async {
+    await editedSyncedOrder();
+    when(() => api.update(any(), any(), version: any(named: 'version')))
+        .thenThrow(const ConflictFailure('Versão desatualizada'));
+    when(() => api.show(any())).thenThrow(const NetworkFailure());
+
+    await processor.run(testSeller.uuid);
+
+    final saved = await row('local-1');
+    expect(saved.syncStatus, 'conflict');
+    expect(saved.serverSnapshot, isNull);
+    expect(await entries(), hasLength(1));
   });
 
   test('R6: ignora entradas de outro usuário', () async {

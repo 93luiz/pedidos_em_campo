@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 
 import '../../../core/database/app_database.dart';
@@ -70,6 +72,48 @@ class ServerOrder {
 
   /// Só vem no detalhe (`GET /orders/{uuid}`) e nas respostas de escrita.
   final List<ServerOrderItem>? items;
+
+  /// Mesmo formato da API, para guardar como snapshot (`orders.server_snapshot`).
+  Map<String, dynamic> toJson() => {
+    'uuid': uuid,
+    'status': status.name,
+    'customer': {
+      'uuid': customerUuid,
+      'name': customerName,
+      'document': customerDocument,
+    },
+    'seller': sellerUuid == null
+        ? null
+        : {'uuid': sellerUuid, 'name': sellerName},
+    'notes': notes,
+    'total': centsToApi(totalCents),
+    'version': version,
+    'created_at': createdAt.toIso8601String(),
+    'updated_at': updatedAt.toIso8601String(),
+    if (items case final items?)
+      'items': [
+        for (final item in items)
+          {
+            'position': item.position,
+            'product_uuid': item.productUuid,
+            'product_name': item.productName,
+            'quantity': item.quantity,
+            'unit_price': centsToApi(item.unitPriceCents),
+            'total': centsToApi(item.totalCents),
+          },
+      ],
+  };
+
+  String encode() => jsonEncode(toJson());
+
+  static ServerOrder? decode(String? raw) {
+    if (raw == null) return null;
+    try {
+      return ServerOrder.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } on Object {
+      return null;
+    }
+  }
 
   /// Linha de `orders` já sincronizada, preservando o id local.
   OrdersCompanion toCompanion({
@@ -166,3 +210,33 @@ Order orderFromRow(OrderRow row, [List<OrderItemRow> items = const []]) =>
           ),
       ],
     );
+
+/// Versão do servidor como pedido de domínio, para comparar no conflito.
+Order orderFromServer(ServerOrder server, {required String localId}) => Order(
+  id: localId,
+  serverUuid: server.uuid,
+  customerUuid: server.customerUuid,
+  customerName: server.customerName,
+  customerDocument: server.customerDocument,
+  sellerUuid: server.sellerUuid,
+  sellerName: server.sellerName,
+  status: server.status,
+  notes: server.notes,
+  totalCents: server.totalCents,
+  serverVersion: server.version,
+  syncStatus: SyncStatus.synced,
+  itemsLoaded: server.items != null,
+  createdAt: server.createdAt,
+  updatedAt: server.updatedAt,
+  items: [
+    for (final item in server.items ?? const <ServerOrderItem>[])
+      OrderItem(
+        position: item.position,
+        productUuid: item.productUuid,
+        productName: item.productName,
+        quantity: item.quantity,
+        unitPriceCents: item.unitPriceCents,
+        totalCents: item.totalCents,
+      ),
+  ],
+);

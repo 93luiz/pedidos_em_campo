@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/auth/domain/session.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/session_notifier.dart';
+import '../../features/orders/presentation/conflict_page.dart';
 import '../../features/orders/presentation/order_detail_page.dart';
 import '../../features/orders/presentation/order_form_page.dart';
 import '../../features/orders/presentation/orders_list_page.dart';
@@ -86,7 +87,7 @@ GoRouter createRouter({
             GoRoute(
               path: 'conflito',
               builder: (context, state) =>
-                  const _PendingPage(title: 'Resolver conflito'),
+                  ConflictPage(orderId: state.pathParameters['id']!),
             ),
           ],
         ),
@@ -116,17 +117,4 @@ class _LoadingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       const Scaffold(body: Center(child: CircularProgressIndicator()));
-}
-
-/// Tela provisória das rotas cujas histórias ainda não foram implementadas.
-class _PendingPage extends StatelessWidget {
-  const _PendingPage({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: const Center(child: Text('Em construção')),
-  );
 }

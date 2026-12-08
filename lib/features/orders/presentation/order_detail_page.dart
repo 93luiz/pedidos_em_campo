@@ -297,6 +297,23 @@ class _OrderView extends StatelessWidget {
           const SizedBox(height: 4),
           Text('Vendedor: $seller', style: theme.textTheme.bodySmall),
         ],
+        if (order.syncStatus == SyncStatus.conflict) ...[
+          const SizedBox(height: 12),
+          Card(
+            color: theme.colorScheme.errorContainer,
+            child: ListTile(
+              leading: const Icon(Icons.sync_problem_outlined),
+              title: const Text('Pedido em conflito'),
+              subtitle: const Text(
+                'Ele foi alterado no servidor. Escolha qual versão fica.',
+              ),
+              trailing: FilledButton(
+                onPressed: () => context.push(AppRoutes.conflict(order.id)),
+                child: const Text('Resolver'),
+              ),
+            ),
+          ),
+        ],
         if (order.syncError case final error?) ...[
           const SizedBox(height: 12),
           _SyncErrorCard(

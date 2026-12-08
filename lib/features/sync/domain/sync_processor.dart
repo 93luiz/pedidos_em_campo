@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -9,7 +8,6 @@ import '../../../core/utils/clock.dart';
 import '../../orders/data/mappers.dart';
 import '../../orders/data/orders_api.dart';
 import '../../orders/data/orders_dao.dart';
-import '../../orders/domain/sync_status.dart';
 import '../data/sync_queue_dao.dart';
 import 'backoff.dart';
 import 'sync_error.dart';
@@ -84,11 +82,7 @@ class SyncProcessor {
       await _queue.restoreAttempts(entry.id, entry.attempts);
       return _Outcome.stopRun;
     } on ConflictFailure {
-      await _orders.writeOrder(
-        order.id,
-        OrdersCompanion(syncStatus: Value(SyncStatus.conflict.name)),
-      );
-      return _Outcome.next;
+      return _markConflict(order);
     } on ValidationFailure catch (failure) {
       await _hold(
         entry,
@@ -119,6 +113,23 @@ class SyncProcessor {
       // Sem rede ou com limite de requisições, insistir agora não adianta.
       return failure is ServerFailure ? _Outcome.next : _Outcome.stopRun;
     }
+  }
+
+  /// O 409 não traz a versão do servidor: busca o pedido e guarda o
+  /// snapshot para o vendedor comparar (research.md §5). Se a busca falhar, o
+  /// conflito fica sem snapshot e a tela de conflito oferece buscar de novo.
+  Future<_Outcome> _markConflict(OrderRow order) async {
+    String? snapshot;
+    var outcome = _Outcome.next;
+    try {
+      snapshot = (await _api.show(order.serverUuid!)).encode();
+    } on UnauthorizedFailure {
+      outcome = _Outcome.stopRun;
+    } on ApiFailure {
+      // Sem snapshot por enquanto; o conflito é registrado mesmo assim.
+    }
+    await _orders.setConflict(order.id, snapshot);
+    return outcome;
   }
 
   Future<ServerOrder> _request(

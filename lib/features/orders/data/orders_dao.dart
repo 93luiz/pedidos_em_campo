@@ -228,6 +228,17 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   Future<void> setSyncError(String orderId, String syncErrorJson) =>
       writeOrder(orderId, OrdersCompanion(syncError: Value(syncErrorJson)));
 
+  /// Marca o pedido em conflito; [snapshotJson] é a versão do servidor
+  /// (data-model.md `orders.server_snapshot`), ou `null` se não foi possível
+  /// buscá-la.
+  Future<void> setConflict(String orderId, String? snapshotJson) => writeOrder(
+    orderId,
+    OrdersCompanion(
+      syncStatus: Value(SyncStatus.conflict.name),
+      serverSnapshot: Value(snapshotJson),
+    ),
+  );
+
   Future<void> deleteOrder(String id) =>
       (delete(orders)..where((o) => o.id.equals(id))).go();
 

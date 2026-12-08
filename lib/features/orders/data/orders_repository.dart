@@ -11,6 +11,7 @@ import '../../sync/data/sync_queue_dao.dart';
 import '../../sync/domain/sync_error.dart';
 import '../../sync/domain/sync_operation.dart';
 import '../domain/order.dart';
+import '../domain/order_conflict.dart';
 import '../domain/order_draft.dart';
 import '../domain/order_status.dart';
 import '../domain/sync_status.dart';
@@ -235,6 +236,118 @@ class OrdersRepository {
     await _queue.deleteForOrder(orderId);
     await _dao.deleteOrder(orderId);
   });
+
+  /// Versão local e do servidor de um pedido em conflito; `null` se o
+  /// pedido não existe ou não está mais em conflito.
+  Stream<OrderConflict?> watchConflict(String orderId) =>
+      _dao.watchOrderWithItems(orderId).map((pair) {
+        if (pair == null) return null;
+        final (row, items) = pair;
+        if (row.syncStatus != SyncStatus.conflict.name) return null;
+        final snapshot = ServerOrder.decode(row.serverSnapshot);
+        return OrderConflict(
+          local: orderFromRow(row, items),
+          server: snapshot == null
+              ? null
+              : orderFromServer(snapshot, localId: orderId),
+        );
+      });
+
+  /// Busca de novo a versão do servidor de um pedido em conflito.
+  /// Lança [ApiFailure].
+  Future<void> refetchSnapshot(AppUser user, String orderId) async {
+    final row = await _conflictRow(user, orderId);
+    final server = await _api.show(row.serverUuid!);
+    await _dao.setConflict(orderId, server.encode());
+  }
+
+  /// "Usar a do servidor": substitui o pedido pelo snapshot e apaga as
+  /// pendências dele (FR-025). Sem snapshot, busca a versão atual.
+  /// Lança [ApiFailure] se precisar buscar e não conseguir.
+  Future<void> resolveUseServer(AppUser user, String orderId) async {
+    final row = await _conflictRow(user, orderId);
+    final server =
+        ServerOrder.decode(row.serverSnapshot) ??
+        await _api.show(row.serverUuid!);
+    await _dao.transaction(() async {
+      await _queue.deleteForOrder(orderId);
+      await _dao.applyServerResult(orderId, server, stillPending: false);
+    });
+  }
+
+  /// "Manter a minha": reescreve as pendências com o estado final local
+  /// sobre a versão do snapshot (FR-025). Só quando o servidor ainda está em
+  /// rascunho (FR-026). Lança [OrderWriteException].
+  Future<void> resolveKeepMine(AppUser user, String orderId) async {
+    final now = _clock().toUtc();
+    await _dao.transaction(() async {
+      final row = await _conflictRow(user, orderId);
+      final server = ServerOrder.decode(row.serverSnapshot);
+      if (server == null) {
+        throw const OrderWriteException(
+          'Busque a versão do servidor antes de escolher.',
+        );
+      }
+      if (server.status != OrderStatus.draft) {
+        throw const OrderWriteException(
+          'O pedido não aceita mais alterações no servidor. Use a versão do '
+          'servidor.',
+        );
+      }
+
+      await _queue.deleteForOrder(orderId);
+      await _dao.writeOrder(
+        orderId,
+        OrdersCompanion(
+          serverVersion: Value(server.version),
+          syncStatus: Value(SyncStatus.pending.name),
+          serverSnapshot: const Value(null),
+          syncError: const Value(null),
+          updatedAt: Value(now),
+        ),
+      );
+
+      // Conteúdo local só é reenviado se os itens estão no aparelho; senão o
+      // conflito veio de uma mudança de status e só ela é reenviada.
+      if (row.itemsLoaded) {
+        final order = await watchOrder(orderId).first;
+        await _queue.enqueue(
+          orderId: orderId,
+          userUuid: user.uuid,
+          operation: SyncOperation.update,
+          payload: OrderPayload(
+            customerUuid: row.customerUuid,
+            notes: row.notes,
+            items: [
+              for (final item in order!.items)
+                (productUuid: item.productUuid, quantity: item.quantity),
+            ],
+          ).encode(),
+          now: now,
+        );
+      }
+      // Status local à frente do rascunho do servidor: refaz o caminho.
+      final local = OrderStatus.fromApi(row.status);
+      for (final target in [OrderStatus.sent, OrderStatus.invoiced]) {
+        if (local.index < target.index) break;
+        await _queue.enqueue(
+          orderId: orderId,
+          userUuid: user.uuid,
+          operation: SyncOperation.status,
+          payload: StatusPayload(target.name).encode(),
+          now: now,
+        );
+      }
+    });
+  }
+
+  Future<OrderRow> _conflictRow(AppUser user, String orderId) async {
+    final row = await _ownedRow(user, orderId);
+    if (row.syncStatus != SyncStatus.conflict.name || row.serverUuid == null) {
+      throw const OrderWriteException('Este pedido não está em conflito.');
+    }
+    return row;
+  }
 
   /// Motivo pelo qual o pedido não pode ser editado, ou `null` se pode.
   static String? editBlockedReason(Order order) {

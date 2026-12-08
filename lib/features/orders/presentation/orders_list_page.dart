@@ -8,6 +8,7 @@ import '../../auth/presentation/session_notifier.dart';
 import '../../sync/data/sync_queue_dao.dart';
 import '../../sync/presentation/sync_trigger.dart';
 import '../domain/order.dart';
+import '../domain/sync_status.dart';
 import 'orders_list_notifier.dart';
 import 'widgets/sync_badge.dart';
 
@@ -199,7 +200,12 @@ class _OrdersListPageState extends ConsumerState<OrdersListPage> {
         final order = state.orders[index];
         return _OrderTile(
           order: order,
-          onTap: () => context.push(AppRoutes.order(order.id)),
+          // Conflito abre direto a comparação (SC-006).
+          onTap: () => context.push(
+            order.syncStatus == SyncStatus.conflict
+                ? AppRoutes.conflict(order.id)
+                : AppRoutes.order(order.id),
+          ),
         );
       },
     );

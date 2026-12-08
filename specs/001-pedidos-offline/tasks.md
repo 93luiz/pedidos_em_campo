@@ -200,13 +200,13 @@ implementação e confirme que falha.
 
 ### Testes da US5
 
-- [ ] T076 [P] [US5] Acrescentar ao `test/features/sync/sync_processor_test.dart` (`R8: 409 busca o pedido, grava snapshot e marca conflito`, `R8: conflito retém só aquele pedido`, `R8: 409 com GET falhando mantém conflito sem snapshot`)
-- [ ] T077 [P] [US5] Testar resolução em `test/features/orders/orders_repository_conflict_test.dart` (`R8: usar a do servidor substitui pedido e apaga a fila`, `R8: manter a minha reescreve a fila com a versão do snapshot`, `R8: manter a minha com pedido local enviado gera update e status`, `R8: servidor fora de draft não permite manter a minha`)
+- [X] T076 [P] [US5] Acrescentar ao `test/features/sync/sync_processor_test.dart` (`R8: 409 busca o pedido, grava snapshot e marca conflito`, `R8: conflito retém só aquele pedido`, `R8: 409 com GET falhando mantém conflito sem snapshot`)
+- [X] T077 [P] [US5] Testar resolução em `test/features/orders/orders_repository_conflict_test.dart` (`R8: usar a do servidor substitui pedido e apaga a fila`, `R8: manter a minha reescreve a fila com a versão do snapshot`, `R8: manter a minha com pedido local enviado gera update e status`, `R8: servidor fora de draft não permite manter a minha`)
 
 ### Implementação da US5
 
-- [ ] T078 [US5] Criar `OrderConflict` (`local`, `server`, `canKeepMine`) em `lib/features/orders/domain/order_conflict.dart`, tratar 409 no `SyncProcessor` (grava data-model.md `orders.server_snapshot`) em `lib/features/sync/domain/sync_processor.dart` e implementar `resolveUseServer`, `resolveKeepMine` e `refetchSnapshot` em `lib/features/orders/data/orders_repository.dart`
-- [ ] T079 [US5] Criar `ConflictPage` (comparação de cliente, itens, observação e status; carregando/erro com nova busca do snapshot; só "usar a do servidor" com explicação quando o servidor não está em `draft`) na rota `/pedidos/:id/conflito`, abrindo direto ao tocar um pedido em conflito na lista (SC-006), em `lib/features/orders/presentation/conflict_page.dart`, `lib/core/router/app_router.dart` e `lib/features/orders/presentation/orders_list_page.dart`
+- [X] T078 [US5] Criar `OrderConflict` (`local`, `server`, `canKeepMine`) em `lib/features/orders/domain/order_conflict.dart`, tratar 409 no `SyncProcessor` (grava data-model.md `orders.server_snapshot`) em `lib/features/sync/domain/sync_processor.dart` e implementar `resolveUseServer`, `resolveKeepMine` e `refetchSnapshot` em `lib/features/orders/data/orders_repository.dart`
+- [X] T079 [US5] Criar `ConflictPage` (comparação de cliente, itens, observação e status; carregando/erro com nova busca do snapshot; só "usar a do servidor" com explicação quando o servidor não está em `draft`) na rota `/pedidos/:id/conflito`, abrindo direto ao tocar um pedido em conflito na lista (SC-006), em `lib/features/orders/presentation/conflict_page.dart`, `lib/core/router/app_router.dart` e `lib/features/orders/presentation/orders_list_page.dart`
 
 **Checkpoint**: todas as histórias funcionam; commit `feat: resolução de conflitos`.
 
