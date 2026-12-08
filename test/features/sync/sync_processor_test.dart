@@ -205,6 +205,21 @@ void main() {
     );
   });
 
+  test('R6: falha de rede repetida reagenda em no máximo 30 s', () async {
+    await repository.createDraft(testSeller, draft());
+    when(() => api.create(any())).thenThrow(const NetworkFailure());
+    final id = (await entries()).single.id;
+    await (db.update(db.syncQueue)..where((q) => q.id.equals(id))).write(
+      const SyncQueueCompanion(attempts: Value(9)),
+    );
+
+    await processor.run(testSeller.uuid);
+
+    final entry = (await entries()).single;
+    expect(entry.attempts, 10);
+    expect(entry.nextAttemptAt, now.add(const Duration(seconds: 30)));
+  });
+
   test('R6: 5xx num pedido não impede o envio dos outros', () async {
     await repository.createDraft(testSeller, draft(customer: 'a'));
     final other = await repository.createDraft(

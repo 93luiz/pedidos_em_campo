@@ -33,6 +33,10 @@ Contrato entre `OrdersRepository` (produtor) e `SyncProcessor` (consumidor). Tab
 3. Antes de enviar: `attempts++` (marca "já tentada", impede coalescência).
 4. Resultado por resposta: tabela da seção 4 de [research.md](../research.md).
 5. Backoff: `min(2^attempts × 2 s, 300 s)` + jitter de até 20%; 429 usa `Retry-After`.
+   Falha de rede (sem resposta do servidor) espera no máximo 30 s: o aviso de conectividade pode
+   não chegar (Simulador iOS, VPN, portal cativo), e o envio precisa retomar sozinho em até
+   ~30 s depois que a rede volta (SC-003). 5xx e 429 mantêm o teto de 300 s para não
+   sobrecarregar o servidor.
 6. Ao terminar, agenda `Timer` para o menor `next_attempt_at` pendente.
 7. Sem rede ou 429 encerram a rodada; 5xx agenda o backoff daquele pedido e segue com os demais.
 8. Quando a conexão volta (ou em "Tentar agora"), `next_attempt_at` é zerado: o backoff

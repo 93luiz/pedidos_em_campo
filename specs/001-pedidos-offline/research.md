@@ -45,7 +45,8 @@ são `docs/api-swagger.json` (contrato), a spec e a constituição.
   abertura do app, retorno ao primeiro plano, conexão detectada, login, escrita local e
   "tentar agora". Processa só entradas do usuário logado (FR-022), pegando a cabeça de cada pedido
   em ordem de `id`. Backoff exponencial `min(2^attempts × 2 s, 5 min)` + jitter, gravado em
-  `next_attempt_at`; um `Timer` reagenda a próxima rodada. 429 usa `Retry-After`.
+  `next_attempt_at`; um `Timer` reagenda a próxima rodada. 429 usa `Retry-After`. Falha de rede
+  tem teto de 30 s (ver §11).
 - **Tratamento por resposta**:
 
   | Resposta | Ação |
@@ -127,7 +128,10 @@ são `docs/api-swagger.json` (contrato), a spec e a constituição.
 ## 11. Conectividade
 
 - **Decisão**: `connectivity_plus` é só um gatilho (transição para "com interface de rede"); a
-  verdade é o resultado da requisição. Falha de rede cai no backoff.
+  verdade é o resultado da requisição. Falha de rede cai no backoff, com teto de 30 s: o aviso de
+  conectividade pode não chegar (o Simulador iOS não acompanha a rede do Mac; VPN e portal
+  cativo também enganam), e o envio ainda precisa retomar em até ~30 s (SC-003). Custo: uma
+  tentativa a cada 30 s offline com pendências, que falha na hora sem rede.
 - **Alternativas**: ping periódico (gasto de bateria e dependência extra).
 
 ## 12. Dinheiro e datas

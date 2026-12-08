@@ -35,7 +35,7 @@ em silêncio.
 | R8 | 409: "manter a minha" ou "usar a do servidor" | `ConflictPage`, `OrdersRepository.resolve*` |
 | R9 | Riverpod para estado e DI | providers declarados à mão, sem codegen |
 | R10 | 2 versões de migration | schema v1 → v2, `test/core/database/migration_test.dart` |
-| R11 | Testes de Notifier e Repository | 111 testes, ver [Testes](#testes) |
+| R11 | Testes de Notifier e Repository | 113 testes, ver [Testes](#testes) |
 | R12 | README | este arquivo |
 
 ## Como rodar
@@ -82,7 +82,7 @@ No VS Code, o `.vscode/launch.json` já passa `--dart-define-from-file=env.json`
 ```bash
 dart format .
 flutter analyze   # sem avisos
-flutter test      # 111 testes, incluindo a migração v1 → v2
+flutter test      # 113 testes, incluindo a migração v1 → v2
 ```
 
 Após mudar tabelas: `dart run build_runner build` e `dart run drift_dev make-migrations`.
@@ -173,6 +173,9 @@ ordem; a próxima do mesmo pedido só sai depois que a anterior é aceita. A `ve
 | 422 / 403 / 404 | Retém só aquele pedido com o motivo (`sync_error`) |
 
 **Backoff:** `min(2^tentativas × 2 s, 300 s)` + até 20% de jitter; 429 usa `Retry-After`.
+Falha de rede espera no máximo 30 s, para o envio retomar sozinho mesmo quando o aviso de
+conectividade não chega (o Simulador iOS, por exemplo, não percebe a rede do Mac caindo ou
+voltando).
 
 **Quando roda:** ao entrar ou abrir o app, a cada pendência nova, ao voltar ao primeiro plano,
 quando a conexão volta e quando vence o próximo `next_attempt_at`. Também há "Tentar agora".
@@ -205,8 +208,10 @@ Contrato completo em [`contracts/sync-queue.md`](specs/001-pedidos-offline/contr
   pendentes ou em conflito nunca são sobrescritos por uma página. Pedidos sincronizados que
   sumiram do servidor são removidos olhando só o intervalo de `created_at` que a página cobre,
   sem precisar baixar tudo.
-- **Backoff zerado quando a conexão volta.** O intervalo acumulado offline não deve atrasar o
-  envio (meta: primeira pendência em até 30 s após reconectar).
+- **Backoff zerado quando a conexão volta, e teto de 30 s para falha de rede.** O intervalo
+  acumulado offline não deve atrasar o envio (meta: primeira pendência em até 30 s após
+  reconectar). Como o aviso de conectividade nem sempre chega, falhas de rede tentam de novo em
+  no máximo 30 s; 5xx e 429 mantêm o teto de 5 min para não sobrecarregar o servidor.
 - **Dinheiro em centavos (`int`)** e datas em UTC; formatação pt-BR própria, sem `intl`.
 - **Migração real.** v1 (tabelas base) foi entregue antes da sincronização; v2 adiciona as colunas
   de conflito, recusa e backoff com `addColumn` via `stepByStep`. Sem `destructiveFallback`:
@@ -240,7 +245,7 @@ Contrato completo em [`contracts/sync-queue.md`](specs/001-pedidos-offline/contr
 
 ## Testes
 
-111 testes (`flutter test`), com o ID do requisito no nome (ex.: `R2: 401 preserva fila e pedidos e encerra a rodada`).
+113 testes (`flutter test`), com o ID do requisito no nome (ex.: `R2: 401 preserva fila e pedidos e encerra a rodada`).
 Banco em memória (`NativeDatabase.memory()`), API simulada com `mocktail` ou com o dio real
 respondendo por um adapter falso.
 

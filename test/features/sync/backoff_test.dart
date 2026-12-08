@@ -34,8 +34,26 @@ void main() {
       const Duration(seconds: 8),
     );
     expect(
-      backoff.delayAfter(const NetworkFailure(), 3),
-      const Duration(seconds: 16),
+      backoff.delayAfter(const ServerFailure(503), 8),
+      const Duration(seconds: 300),
+    );
+  });
+
+  test('R6: falha de rede tenta de novo em no máximo 30 s', () {
+    final backoff = Backoff(random: FixedRandom(0.999999));
+
+    expect(
+      backoff.delayAfter(const NetworkFailure(), 1).inMilliseconds,
+      closeTo(4800, 1),
+      reason: 'abaixo do teto, segue o exponencial com jitter',
+    );
+    expect(
+      backoff.delayAfter(const NetworkFailure(), 4),
+      const Duration(seconds: 30),
+    );
+    expect(
+      backoff.delayAfter(const NetworkFailure(), 50),
+      const Duration(seconds: 30),
     );
   });
 }
