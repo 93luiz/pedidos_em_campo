@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/auth/presentation/session_notifier.dart';
 import '../config/app_config.dart';
 import '../storage/secure_store.dart';
 import 'interceptors.dart';
@@ -22,8 +23,11 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.addAll([
     ApiKeyInterceptor(store),
     AuthInterceptor(store),
-    // Apaga só a sessão; banco e fila ficam intactos (princípio II).
-    UnauthorizedInterceptor(onUnauthorized: store.deleteSession),
+    // Leitura tardia: sessionProvider depende do dio, então não dá para
+    // observá-lo aqui sem criar um ciclo. expire() apaga só o token.
+    UnauthorizedInterceptor(
+      onUnauthorized: () => ref.read(sessionProvider.notifier).expire(),
+    ),
   ]);
   ref.onDispose(dio.close);
   return dio;

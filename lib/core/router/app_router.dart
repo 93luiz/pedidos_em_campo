@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/domain/session.dart';
+import '../../features/auth/presentation/login_page.dart';
+import '../../features/auth/presentation/session_notifier.dart';
 
 abstract final class AppRoutes {
   static const loading = '/';
@@ -15,7 +17,8 @@ abstract final class AppRoutes {
   static String conflict(String id) => '/pedidos/$id/conflito';
 
   /// Query da tela de login quando a sessão acabou sozinha.
-  static const expiredQuery = 'motivo=sessao-expirada';
+  static const expiredQuery = 'motivo=$expiredReason';
+  static const expiredReason = 'sessao-expirada';
 }
 
 /// Decide para onde ir a partir da sessão; `null` mantém a rota atual.
@@ -54,7 +57,10 @@ GoRouter createRouter({
     ),
     GoRoute(
       path: AppRoutes.login,
-      builder: (context, state) => const _PendingPage(title: 'Entrar'),
+      builder: (context, state) => LoginPage(
+        sessionExpired:
+            state.uri.queryParameters['motivo'] == AppRoutes.expiredReason,
+      ),
     ),
     GoRoute(
       path: AppRoutes.orders,
@@ -85,13 +91,18 @@ GoRouter createRouter({
   ],
 );
 
-/// Router do app. Até a US1 ligar o `sessionProvider`, todo usuário está
-/// fora da sessão.
+/// Router do app; refaz o redirect sempre que a sessão muda.
 final routerProvider = Provider<GoRouter>((ref) {
+  final session = ValueNotifier<SessionState>(ref.read(sessionProvider));
+  ref.listen(sessionProvider, (_, next) => session.value = next);
   final router = createRouter(
-    readSession: () => const SessionState.unauthenticated(),
+    readSession: () => session.value,
+    refreshListenable: session,
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    router.dispose();
+    session.dispose();
+  });
   return router;
 });
 

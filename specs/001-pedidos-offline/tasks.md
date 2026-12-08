@@ -88,16 +88,16 @@ implementação e confirme que falha.
 
 ### Testes da US1
 
-- [ ] T028 [P] [US1] Testar `AuthRepository` em `test/features/auth/auth_repository_test.dart` (`R1: login grava sessão no secure storage`, `R1: sessão válida no boot entra mesmo offline`, `R2: sessão vencida no boot é apagada`, `R1: logout falhando na API ainda apaga a sessão`)
-- [ ] T029 [P] [US1] Testar `SessionNotifier` em `test/features/auth/session_notifier_test.dart` (`R1: credenciais inválidas mostram a mensagem do servidor`, `R1: 429 informa o tempo de espera`, `R2: expire limpa só a sessão e preserva pedidos e fila` usando banco em memória com linhas em `orders` e `sync_queue`)
+- [X] T028 [P] [US1] Testar `AuthRepository` em `test/features/auth/auth_repository_test.dart` (`R1: login grava sessão no secure storage`, `R1: sessão válida no boot entra mesmo offline`, `R2: sessão vencida no boot é apagada`, `R1: logout falhando na API ainda apaga a sessão`)
+- [X] T029 [P] [US1] Testar `SessionNotifier` em `test/features/auth/session_notifier_test.dart` (`R1: credenciais inválidas mostram a mensagem do servidor`, `R1: 429 informa o tempo de espera`, `R2: expire limpa só a sessão e preserva pedidos e fila` usando banco em memória com linhas em `orders` e `sync_queue`)
 
 ### Implementação da US1
 
-- [ ] T030 [P] [US1] Criar `AuthApi` (`login`, `logout`) em `lib/features/auth/data/auth_api.dart` conforme `contracts/api.md`
-- [ ] T031 [US1] Criar `AuthRepository` (login → grava sessão; `restore` com relógio injetável checando `expires_at`; logout de melhor esforço) em `lib/features/auth/data/auth_repository.dart`
-- [ ] T032 [US1] Criar `SessionNotifier` e `sessionProvider` (`login`, `logout`, `expire`) em `lib/features/auth/presentation/session_notifier.dart` e ligar `onUnauthorized` → `expire()` em `lib/core/network/dio_provider.dart`, lendo `sessionProvider.notifier` só dentro do callback para não criar ciclo `dio → session → auth → dio`
-- [ ] T033 [US1] Criar `LoginPage` (e-mail, senha, validação, carregando, mensagens pt-BR, motivo vindo do redirect, espera do 429) em `lib/features/auth/presentation/login_page.dart`
-- [ ] T034 [US1] Ligar `refreshListenable` do router ao `sessionProvider` e trocar a tela provisória de login pela real em `lib/core/router/app_router.dart`
+- [X] T030 [P] [US1] Criar `AuthApi` (`login`, `logout`) em `lib/features/auth/data/auth_api.dart` conforme `contracts/api.md`
+- [X] T031 [US1] Criar `AuthRepository` (login → grava sessão; `restore` com relógio injetável checando `expires_at`; logout de melhor esforço) em `lib/features/auth/data/auth_repository.dart`
+- [X] T032 [US1] Criar `SessionNotifier` e `sessionProvider` (`login`, `logout`, `expire`) em `lib/features/auth/presentation/session_notifier.dart` e ligar `onUnauthorized` → `expire()` em `lib/core/network/dio_provider.dart`, lendo `sessionProvider.notifier` só dentro do callback para não criar ciclo `dio → session → auth → dio`
+- [X] T033 [US1] Criar `LoginPage` (e-mail, senha, validação, carregando, mensagens pt-BR, motivo vindo do redirect, espera do 429) em `lib/features/auth/presentation/login_page.dart`
+- [X] T034 [US1] Ligar `refreshListenable` do router ao `sessionProvider` e trocar a tela provisória de login pela real em `lib/core/router/app_router.dart`
 
 **Checkpoint**: US1 funciona sozinha; commit `feat: login e sessão`.
 
