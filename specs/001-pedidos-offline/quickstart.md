@@ -36,7 +36,7 @@ curl -s -X POST "$BASE/candidate/products" -H "X-Api-Key: $KEY" -H 'Content-Type
 
 ## 2. Configurar o build
 
-Copie `env.example.json` para `env.json` na raiz (já está no `.gitignore`) e preencha:
+Copie `env.json.dist` para `env.json` na raiz (já está no `.gitignore`) e preencha:
 
 ```json
 {

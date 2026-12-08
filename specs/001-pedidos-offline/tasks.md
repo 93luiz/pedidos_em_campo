@@ -25,7 +25,7 @@ implementação e confirme que falha.
 
 - [X] T001 Adicionar dependências com `flutter pub add` em `pubspec.yaml`: flutter_riverpod, drift, drift_flutter, dio, flutter_secure_storage, connectivity_plus, go_router, uuid; dev: drift_dev, build_runner, mocktail (research.md §9–§11)
 - [X] T002 [P] Criar `build.yaml` com `drift_dev` apontando o banco `app_database` para `lib/core/database/app_database.dart` e esquemas em `drift_schemas/` (research.md §10)
-- [X] T003 [P] Criar `env.example.json` versionado com `API_BASE_URL` e `API_KEY` de exemplo (placeholders, sem segredo) conforme quickstart.md §2
+- [X] T003 [P] Criar `env.json.dist` versionado com `API_BASE_URL` e `API_KEY` de exemplo (placeholders, sem segredo) conforme quickstart.md §2
 - [X] T004 [P] Endurecer `analysis_options.yaml`: `avoid_print`, `prefer_const_constructors`, `prefer_const_declarations`, `prefer_final_locals`; excluir `**/*.g.dart`
 - [X] T005 Substituir o contador do template por um `main` mínimo com `ProviderScope` em `lib/main.dart` e remover `test/widget_test.dart`
 
@@ -216,7 +216,7 @@ implementação e confirme que falha.
 
 **Purpose**: README, revisão e validação manual
 
-- [ ] T080 [P] Escrever `README.md`: como rodar (link para quickstart.md e `env.example.json`), arquitetura (camadas, providers, fluxo da fila), decisões e trade-offs (chave embutida no binário, coalescência, varredura por janela, migração v1→v2), interpretações de research.md §13 e declaração de uso de IA
+- [ ] T080 [P] Escrever `README.md`: como rodar (link para quickstart.md e `env.json.dist`), arquitetura (camadas, providers, fluxo da fila), decisões e trade-offs (chave embutida no binário, coalescência, varredura por janela, migração v1→v2), interpretações de research.md §13 e declaração de uso de IA
 - [ ] T081 Revisar o código: nenhum `print`, TODO ou código morto (`grep -rnE "print\(|TODO" lib test`); nenhum segredo no histórico (`git log -p | grep -iE "api_key|access_token|cpf"`); `const` onde possível
 - [ ] T082 Rodar `dart format .`, `flutter analyze` (zero avisos) e `flutter test` (todos passando)
 - [ ] T083 Executar os cenários 1–12 de quickstart.md (o 12 mede SC-005) em emulador, incluindo modo avião, e registrar o resultado no README
