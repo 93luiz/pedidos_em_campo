@@ -45,7 +45,7 @@ Estrutura por feature com camadas `data`, `domain`, `presentation`.
 
 ```bash
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # após mudar tabelas/DAOs
+dart run build_runner build   # após mudar tabelas/DAOs
 flutter run --dart-define-from-file=env.json
 flutter analyze
 flutter test
