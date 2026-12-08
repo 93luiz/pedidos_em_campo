@@ -23,11 +23,11 @@ implementação e confirme que falha.
 
 **Purpose**: dependências, configuração de build e limpeza do template
 
-- [ ] T001 Adicionar dependências com `flutter pub add` em `pubspec.yaml`: flutter_riverpod, drift, drift_flutter, dio, flutter_secure_storage, connectivity_plus, go_router, uuid; dev: drift_dev, build_runner, mocktail (research.md §9–§11)
-- [ ] T002 [P] Criar `build.yaml` com `drift_dev` apontando o banco `app_database` para `lib/core/database/app_database.dart` e esquemas em `drift_schemas/` (research.md §10)
-- [ ] T003 [P] Criar `env.example.json` versionado com `API_BASE_URL` e `API_KEY` de exemplo (placeholders, sem segredo) conforme quickstart.md §2
-- [ ] T004 [P] Endurecer `analysis_options.yaml`: `avoid_print`, `prefer_const_constructors`, `prefer_const_declarations`, `prefer_final_locals`; excluir `**/*.g.dart`
-- [ ] T005 Substituir o contador do template por um `main` mínimo com `ProviderScope` em `lib/main.dart` e remover `test/widget_test.dart`
+- [X] T001 Adicionar dependências com `flutter pub add` em `pubspec.yaml`: flutter_riverpod, drift, drift_flutter, dio, flutter_secure_storage, connectivity_plus, go_router, uuid; dev: drift_dev, build_runner, mocktail (research.md §9–§11)
+- [X] T002 [P] Criar `build.yaml` com `drift_dev` apontando o banco `app_database` para `lib/core/database/app_database.dart` e esquemas em `drift_schemas/` (research.md §10)
+- [X] T003 [P] Criar `env.example.json` versionado com `API_BASE_URL` e `API_KEY` de exemplo (placeholders, sem segredo) conforme quickstart.md §2
+- [X] T004 [P] Endurecer `analysis_options.yaml`: `avoid_print`, `prefer_const_constructors`, `prefer_const_declarations`, `prefer_final_locals`; excluir `**/*.g.dart`
+- [X] T005 Substituir o contador do template por um `main` mínimo com `ProviderScope` em `lib/main.dart` e remover `test/widget_test.dart`
 
 **Checkpoint**: `flutter pub get`, `flutter analyze` e `flutter test` passam (sem testes ainda).
 
