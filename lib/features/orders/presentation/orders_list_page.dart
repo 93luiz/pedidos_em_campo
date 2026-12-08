@@ -61,15 +61,15 @@ class _OrdersListPageState extends ConsumerState<OrdersListPage> {
   }
 
   Future<void> _retryNow() async {
-    final sent = await ref.read(syncTriggerProvider).retryNow();
+    final remaining = await ref.read(syncTriggerProvider).retryNow();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          sent
-              ? 'Tentativa de envio concluída.'
-              : 'Sem conexão. As pendências serão enviadas quando a conexão '
-                    'voltar.',
+          remaining == 0
+              ? 'Todas as pendências foram enviadas.'
+              : 'Ainda há pendências não enviadas. O app tenta de novo '
+                    'sozinho; pedidos com aviso precisam da sua ação.',
         ),
       ),
     );

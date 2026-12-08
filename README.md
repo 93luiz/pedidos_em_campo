@@ -35,7 +35,7 @@ em silêncio.
 | R8 | 409: "manter a minha" ou "usar a do servidor" | `ConflictPage`, `OrdersRepository.resolve*` |
 | R9 | Riverpod para estado e DI | providers declarados à mão, sem codegen |
 | R10 | 2 versões de migration | schema v1 → v2, `test/core/database/migration_test.dart` |
-| R11 | Testes de Notifier e Repository | 113 testes, ver [Testes](#testes) |
+| R11 | Testes de Notifier e Repository | 114 testes, ver [Testes](#testes) |
 | R12 | README | este arquivo |
 
 ## Como rodar
@@ -82,7 +82,7 @@ No VS Code, o `.vscode/launch.json` já passa `--dart-define-from-file=env.json`
 ```bash
 dart format .
 flutter analyze   # sem avisos
-flutter test      # 113 testes, incluindo a migração v1 → v2
+flutter test      # 114 testes, incluindo a migração v1 → v2
 ```
 
 Após mudar tabelas: `dart run build_runner build` e `dart run drift_dev make-migrations`.
@@ -179,6 +179,8 @@ voltando).
 
 **Quando roda:** ao entrar ou abrir o app, a cada pendência nova, ao voltar ao primeiro plano,
 quando a conexão volta e quando vence o próximo `next_attempt_at`. Também há "Tentar agora".
+O aviso de conectividade só acelera: o envio nunca é bloqueado por ele, porque pode estar errado
+(o Simulador iOS fica preso em "sem rede" depois que a rede do Mac volta).
 
 Contrato completo em [`contracts/sync-queue.md`](specs/001-pedidos-offline/contracts/sync-queue.md).
 
@@ -245,7 +247,7 @@ Contrato completo em [`contracts/sync-queue.md`](specs/001-pedidos-offline/contr
 
 ## Testes
 
-113 testes (`flutter test`), com o ID do requisito no nome (ex.: `R2: 401 preserva fila e pedidos e encerra a rodada`).
+114 testes (`flutter test`), com o ID do requisito no nome (ex.: `R2: 401 preserva fila e pedidos e encerra a rodada`).
 Banco em memória (`NativeDatabase.memory()`), API simulada com `mocktail` ou com o dio real
 respondendo por um adapter falso.
 
@@ -260,7 +262,9 @@ respondendo por um adapter falso.
 
 **Fora dos testes automatizados:** a maior parte das telas (só o formulário tem teste de widget;
 um teste da tela de conflito travava com o drift dentro do ambiente de widgets e foi removido) e
-os gatilhos do `SyncTrigger` (conectividade, ciclo de vida), cobertos pela validação manual.
+parte dos gatilhos do `SyncTrigger` (volta da conexão, ciclo de vida), cobertos pela validação
+manual. O teste do gatilho cobre o caso em que o sistema diz "sem rede" sem razão: a fila é
+tentada e reagendada mesmo assim.
 
 ## Validação manual
 

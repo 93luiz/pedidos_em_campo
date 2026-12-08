@@ -37,7 +37,8 @@ Contrato entre `OrdersRepository` (produtor) e `SyncProcessor` (consumidor). Tab
    não chegar (Simulador iOS, VPN, portal cativo), e o envio precisa retomar sozinho em até
    ~30 s depois que a rede volta (SC-003). 5xx e 429 mantêm o teto de 300 s para não
    sobrecarregar o servidor.
-6. Ao terminar, agenda `Timer` para o menor `next_attempt_at` pendente.
+6. Ao terminar (mesmo com erro), agenda `Timer` para o menor `next_attempt_at` pendente. O
+   envio não consulta a conectividade antes: o aviso do sistema só acelera a retomada.
 7. Sem rede ou 429 encerram a rodada; 5xx agenda o backoff daquele pedido e segue com os demais.
 8. Quando a conexão volta (ou em "Tentar agora"), `next_attempt_at` é zerado: o backoff
    acumulado offline não atrasa o envio (SC-003).

@@ -18,7 +18,8 @@ import '../domain/sync_processor.dart';
 ///
 /// - [kick]: envia a fila. Roda ao autenticar, a cada pendência nova, ao
 ///   voltar ao primeiro plano, quando a conexão volta e no `Timer` do
-///   próximo `next_attempt_at`.
+///   próximo `next_attempt_at`. A conectividade só acelera; o `Timer` garante
+///   a retomada mesmo quando o aviso de rede não chega.
 /// - [refreshFromServer]: catálogo e primeira página de pedidos, após o
 ///   login, ao abrir o app e quando a conexão volta.
 class SyncTrigger {
@@ -32,24 +33,33 @@ class SyncTrigger {
 
   Future<bool> _isOnline() => _ref.read(connectivityServiceProvider).isOnline();
 
-  /// Envia as pendências do usuário logado, se houver rede.
+  /// Envia as pendências do usuário logado.
+  ///
+  /// Não consulta a conectividade antes: o aviso do sistema pode estar
+  /// errado (o Simulador iOS, por exemplo, fica preso em "sem rede"), e a
+  /// verdade é o resultado da requisição (research.md §11). Sem rede, a
+  /// tentativa falha na hora e o backoff reagenda em até 30 s. A próxima
+  /// rodada é sempre agendada, mesmo se esta falhar.
   Future<void> kick() async {
     final user = _userUuid;
-    if (user == null || !await _isOnline()) return;
+    if (user == null) return;
     final processor = _ref.read(syncProcessorProvider);
-    await processor.run(user);
-    await _scheduleNext(user, processor);
+    try {
+      await processor.run(user);
+    } finally {
+      await _scheduleNext(user, processor);
+    }
   }
 
-  /// "Tentar agora": libera as entradas em backoff e envia. Devolve `false`
-  /// sem rede, para a tela avisar.
-  Future<bool> retryNow() async {
+  /// "Tentar agora": libera as entradas em backoff e envia. Devolve quantos
+  /// pedidos ainda têm pendências, para a tela avisar.
+  Future<int> retryNow() async {
     final user = _userUuid;
-    if (user == null) return false;
-    if (!await _isOnline()) return false;
-    await _ref.read(syncQueueDaoProvider).resetBackoff(user);
+    if (user == null) return 0;
+    final queue = _ref.read(syncQueueDaoProvider);
+    await queue.resetBackoff(user);
     await kick();
-    return true;
+    return queue.countPendingForUser(user);
   }
 
   /// A conexão voltou: o backoff acumulado offline não deve atrasar o envio

@@ -104,19 +104,20 @@ class OrdersListNotifier extends Notifier<OrdersListState> {
         );
   }
 
-  /// Chamado ao chegar no fim da lista.
-  Future<void> loadMore() async {
+  /// Chamado ao chegar no fim da lista. Com [force], busca no servidor
+  /// mesmo que o sistema diga que não há rede (o aviso pode estar errado).
+  Future<void> loadMore({bool force = false}) async {
     final user = _userUuid;
     if (user == null || _busy || state.pageError != null) return;
     _busy = true;
     try {
-      await _loadMore(user);
+      await _loadMore(user, force: force);
     } finally {
       _busy = false;
     }
   }
 
-  Future<void> _loadMore(String user) async {
+  Future<void> _loadMore(String user, {required bool force}) async {
     // Banco antes da API: o que já está salvo aparece sem rede.
     if (await _repository.countOrders(user) > _limit) {
       _limit += pageSize;
@@ -127,7 +128,7 @@ class OrdersListNotifier extends Notifier<OrdersListState> {
       state = state.copyWith(hasMore: false);
       return;
     }
-    if (!await ref.read(connectivityServiceProvider).isOnline()) {
+    if (!force && !await ref.read(connectivityServiceProvider).isOnline()) {
       state = state.copyWith(isOffline: true);
       return;
     }
@@ -150,10 +151,11 @@ class OrdersListNotifier extends Notifier<OrdersListState> {
     }
   }
 
-  /// "Tentar de novo" do rodapé (erro de página ou sem conexão).
+  /// "Tentar de novo" do rodapé (erro de página ou sem conexão): tenta de
+  /// verdade; uma falha de rede vira erro de página com nova tentativa.
   Future<void> retry() {
     state = state.copyWith(pageError: () => null, isOffline: false);
-    return loadMore();
+    return loadMore(force: true);
   }
 
   /// Puxar para atualizar: rebusca a página 1 sem descartar pendências.

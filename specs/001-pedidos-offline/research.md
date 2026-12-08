@@ -130,8 +130,9 @@ são `docs/api-swagger.json` (contrato), a spec e a constituição.
 - **Decisão**: `connectivity_plus` é só um gatilho (transição para "com interface de rede"); a
   verdade é o resultado da requisição. Falha de rede cai no backoff, com teto de 30 s: o aviso de
   conectividade pode não chegar (o Simulador iOS não acompanha a rede do Mac; VPN e portal
-  cativo também enganam), e o envio ainda precisa retomar em até ~30 s (SC-003). Custo: uma
-  tentativa a cada 30 s offline com pendências, que falha na hora sem rede.
+  cativo também enganam), e o envio ainda precisa retomar em até ~30 s (SC-003). Por isso o
+  envio da fila nunca é bloqueado pelo aviso de "sem rede": tenta, falha na hora e o `Timer`
+  reagenda. Custo: uma tentativa a cada 30 s offline com pendências.
 - **Alternativas**: ping periódico (gasto de bateria e dependência extra).
 
 ## 12. Dinheiro e datas
