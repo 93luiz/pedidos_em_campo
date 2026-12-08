@@ -18,7 +18,7 @@ a stack só entra no `plan`.
 
 ---
 
-## 1. `/speckit.constitution`
+## 1. `/speckit-constitution`
 
 ```
 Crie a constituição do projeto "Pedidos em Campo" (app Flutter para desafio técnico,
@@ -43,7 +43,7 @@ prazo curto de 6 a 8 horas de esforço). Escreva em português do Brasil. Princ�
 
 ---
 
-## 2. `/speckit.specify`
+## 2. `/speckit-specify`
 
 ```
 Escreva a especificação (apenas o quê e o porquê, sem tecnologia) do app "Pedidos em
@@ -85,7 +85,7 @@ Não invente campos da API: marque como [NEEDS CLARIFICATION] o que não estiver
 
 ---
 
-## 3. `/speckit.clarify`
+## 3. `/speckit-clarify`
 
 ```
 Resolva as pendências da spec consultando @docs/api-swagger.json sempre que possível.
@@ -97,7 +97,7 @@ interpretação adotada na spec (elas irão para o README).
 
 ---
 
-## 4. `/speckit.plan`
+## 4. `/speckit-plan`
 
 ```
 Plano técnico, em português do Brasil. Leia @docs/api-swagger.json para o contrato.
@@ -115,12 +115,15 @@ Dados (drift): tabelas orders (com sync_status: synced|pending|conflict, versão
 servidor), order_items e sync_queue (order_uuid, operation, payload JSON, attempts,
 last_error, created_at). schemaVersion 1 = schema base; versão 2 = evolução real
 (ex.: colunas para conflito/versão do servidor), com teste de migração v1→v2.
+A API gera o uuid do pedido na criação: pedidos criados offline usam id local, o uuid
+do servidor é gravado após a criação e a fila referencia o id local.
 
 Sync: processador que roda ao detectar conexão e ao abrir o app, em ordem por pedido,
 com retry e backoff; 409 marca conflict e preserva a fila; 401 limpa só o token.
 
-API key: informada por tela de configuração e salva no secure storage; opcionalmente
-pré-preenchida via --dart-define-from-file=env.json (no .gitignore).
+API key: definida só antes do build, via --dart-define-from-file=env.json (no
+.gitignore). Nunca aparece nem é editável no app; o vendedor informa apenas e-mail e
+senha. Registre no README o trade-off de a chave ir embutida no binário.
 
 Estratégia de testes: Notifier de pedidos, OrdersRepository, processador da fila e
 migração v1→v2 (banco em memória).
@@ -129,7 +132,7 @@ Gere também quickstart.md com como rodar. Mantenha o plano enxuto.
 
 ---
 
-## 5. `/speckit.tasks`
+## 5. `/speckit-tasks`
 
 ```
 Gere as tarefas em português do Brasil, organizadas por fases: Setup, Fundação (banco,
@@ -141,16 +144,16 @@ deve ser pequena e verificável com `flutter analyze` e `flutter test`.
 
 ---
 
-## 6. `/speckit.analyze` e `/speckit.implement`
+## 6. `/speckit-analyze` e `/speckit-implement`
 
 ```
-/speckit.analyze
+/speckit-analyze
 ```
 
 Corrija as inconsistências apontadas e só então implemente **por fase**, não tudo de uma vez:
 
 ```
-/speckit.implement Execute somente a fase "Setup" e a fase "Fundação" do tasks.md.
+/speckit-implement Execute somente a fase "Setup" e a fase "Fundação" do tasks.md.
 Ao terminar, rode dart format, flutter analyze e flutter test, e me mostre o resultado.
 ```
 
