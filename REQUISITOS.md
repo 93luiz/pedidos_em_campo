@@ -81,7 +81,9 @@ cadastrar clientes e produtos → login → criar pedidos.
 
 ## Fora de escopo (decidido conscientemente)
 
-- `TODO` (ex.: CRUD de clientes/produtos/usuários no app, já que são cadastrados direto na API)
+- CRUD de clientes, produtos e usuários no app: são cadastrados direto na API
+- Exclusão de pedidos: o R4 pede só criar, editar e mudar status
+- Sincronização em segundo plano (app fechado): o envio acontece com o app aberto
 
 ## Checklist de entrega
 

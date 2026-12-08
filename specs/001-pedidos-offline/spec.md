@@ -11,6 +11,17 @@ em regiões com internet instável e precisam consultar, criar e editar pedidos 
 com sincronização automática quando a internet volta (prompt da etapa 2 de
 `docs/speckit-prompts.md`, R1–R8 de `REQUISITOS.md`)."
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: Exclusão de pedidos entra no escopo? → A: Não; o R4 pede só criar, editar e mudar status.
+- Q: Como tratar o perfil administrador? → A: Entra no app, vê todos os pedidos e pode faturar
+  pedidos enviados.
+- Q: Sincronizar também em segundo plano? → A: Não; só com o app aberto.
+- Q: Como lidar com criação duplicada quando a resposta se perde? → A: Risco aceito e
+  documentado no README como limitação da API.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Entrar no app e manter a sessão (Priority: P1)
@@ -308,22 +319,25 @@ reconectar e exercitar as duas escolhas.
 ## Assumptions
 
 - O público principal é o vendedor; um administrador também pode usar o app e, nesse caso, vê
-  todos os pedidos e pode faturar pedidos enviados.
+  todos os pedidos e pode faturar pedidos enviados (confirmado em 2026-12-08).
 - A chave de acesso do candidato é configurada pelo desenvolvedor na preparação do ambiente; o
   vendedor só informa e-mail e senha.
 - Fora de escopo: cadastro e edição de clientes, produtos e usuários no app (feitos direto no
-  servidor); exclusão de pedidos (não exigida pelo R4); filtros e busca na lista de pedidos.
+  servidor); exclusão de pedidos (não exigida pelo R4); filtros e busca na lista de pedidos
+  (confirmado em 2026-12-08).
 - A sessão do servidor tem validade fixa e não pode ser renovada; ao expirar, só um novo login
   resolve.
 - O servidor define o identificador do pedido na criação; pedidos criados offline usam um
   identificador local até serem aceitos pelo servidor.
 - O servidor não oferece proteção contra criação duplicada; uma criação cuja confirmação se
-  perdeu pode gerar duplicata. Risco aceito e registrado no README.
+  perdeu pode gerar duplicata. Risco aceito e registrado no README
+  (confirmado em 2026-12-08).
 - O preço de cada item é definido pelo servidor no momento da criação/edição; o total exibido
   offline é estimado.
 - A lista do servidor não traz os itens; eles são baixados ao abrir o pedido com conexão e ficam
   guardados para uso offline.
 - A sincronização automática acontece com o app aberto (em primeiro plano); envio em segundo plano
-  com o app fechado está fora de escopo.
+  com o app fechado está fora de escopo
+  (confirmado em 2026-12-08).
 - Requisitos técnicos R9–R12 (gerenciamento de estado, migrations do banco, testes e README) são
   tratados no plano, não nesta especificação.
