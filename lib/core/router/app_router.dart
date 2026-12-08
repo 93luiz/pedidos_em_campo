@@ -6,6 +6,7 @@ import '../../features/auth/domain/session.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/session_notifier.dart';
 import '../../features/orders/presentation/order_detail_page.dart';
+import '../../features/orders/presentation/order_form_page.dart';
 import '../../features/orders/presentation/orders_list_page.dart';
 
 abstract final class AppRoutes {
@@ -70,7 +71,7 @@ GoRouter createRouter({
       routes: [
         GoRoute(
           path: 'novo',
-          builder: (context, state) => const _PendingPage(title: 'Novo pedido'),
+          builder: (context, state) => const OrderFormPage(),
         ),
         GoRoute(
           path: ':id',
@@ -80,7 +81,7 @@ GoRouter createRouter({
             GoRoute(
               path: 'editar',
               builder: (context, state) =>
-                  const _PendingPage(title: 'Editar pedido'),
+                  OrderFormPage(orderId: state.pathParameters['id']),
             ),
             GoRoute(
               path: 'conflito',

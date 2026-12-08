@@ -10,6 +10,7 @@ import 'package:pedidos_em_campo/features/orders/data/orders_dao.dart';
 import 'package:pedidos_em_campo/features/orders/data/orders_repository.dart';
 import 'package:pedidos_em_campo/features/orders/domain/order_status.dart';
 import 'package:pedidos_em_campo/features/orders/domain/sync_status.dart';
+import 'package:pedidos_em_campo/features/sync/data/sync_queue_dao.dart';
 
 import '../../helpers/fixtures.dart';
 import '../../helpers/test_database.dart';
@@ -51,7 +52,7 @@ void main() {
   setUp(() {
     db = createTestDatabase();
     api = _MockOrdersApi();
-    repository = OrdersRepository(OrdersDao(db), api);
+    repository = OrdersRepository(OrdersDao(db), api, SyncQueueDao(db));
   });
 
   tearDown(() => db.close());

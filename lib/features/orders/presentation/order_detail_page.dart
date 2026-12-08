@@ -1,12 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/connectivity/connectivity_service.dart';
 import '../../../core/network/api_failure.dart';
+import '../../../core/router/app_router.dart';
 import '../../../core/utils/money.dart';
 import '../../auth/presentation/session_notifier.dart';
 import '../data/orders_repository.dart';
 import '../domain/order.dart';
+import '../domain/order_draft.dart';
+import '../domain/order_status.dart';
+import '../domain/sync_status.dart';
 import 'widgets/sync_badge.dart';
 
 /// Pedido e itens lidos do banco; `null` se não existe mais.
@@ -57,13 +62,103 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage> {
     }
   }
 
+  Future<void> _changeStatus(Order order, OrderStatus target) async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    final (title, body, action) = switch (target) {
+      OrderStatus.sent => (
+        'Marcar como enviado?',
+        'Depois de enviado, o pedido não pode mais ser editado.',
+        'Marcar como enviado',
+      ),
+      _ => (
+        'Faturar o pedido?',
+        'O pedido faturado não aceita mais alterações.',
+        'Faturar',
+      ),
+    };
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false)) return;
+
+    try {
+      await ref
+          .read(ordersRepositoryProvider)
+          .changeStatus(user, order.id, target);
+    } on OrderWriteException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final detail = ref.watch(orderDetailProvider(widget.orderId));
+    final user = ref.watch(currentUserProvider);
+    final order = detail.value;
+    final canEdit =
+        order != null && OrdersRepository.editBlockedReason(order) == null;
+    final transitions = order == null || user == null
+        ? const <OrderStatus>[]
+        : order.syncStatus == SyncStatus.conflict
+        ? const <OrderStatus>[]
+        : allowedTransitions(order.status, user, order.sellerUuid);
 
     return Scaffold(
+      bottomNavigationBar: transitions.isEmpty
+          ? null
+          : SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: Row(
+                  children: [
+                    for (final target in transitions)
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => _changeStatus(order!, target),
+                          icon: Icon(
+                            target == OrderStatus.sent
+                                ? Icons.send_outlined
+                                : Icons.receipt_outlined,
+                          ),
+                          label: Text(
+                            target == OrderStatus.sent
+                                ? 'Marcar como enviado'
+                                : 'Faturar pedido',
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
       appBar: AppBar(
         title: const Text('Pedido'),
+        actions: [
+          if (canEdit)
+            IconButton(
+              tooltip: 'Editar',
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () => context.push(AppRoutes.editOrder(order.id)),
+            ),
+        ],
         bottom: _downloading
             ? const PreferredSize(
                 preferredSize: Size.fromHeight(4),
@@ -177,7 +272,8 @@ class _OrderView extends StatelessWidget {
               title: Text('Itens ainda não baixados'),
               subtitle: Text(
                 'Conecte-se uma vez para baixar os itens deste pedido. '
-                'Depois eles ficam disponíveis mesmo sem internet.',
+                'Depois eles ficam disponíveis mesmo sem internet, e o '
+                'rascunho pode ser editado.',
               ),
             ),
           ),

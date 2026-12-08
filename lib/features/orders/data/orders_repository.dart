@@ -1,8 +1,17 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../../core/network/api_envelope.dart';
+import '../../../core/database/app_database.dart';
 import '../../../core/network/api_failure.dart';
+import '../../../core/utils/clock.dart';
+import '../../auth/domain/session.dart';
+import '../../sync/data/sync_queue_dao.dart';
+import '../../sync/domain/sync_operation.dart';
 import '../domain/order.dart';
+import '../domain/order_draft.dart';
+import '../domain/order_status.dart';
 import '../domain/sync_status.dart';
 import 'mappers.dart';
 import 'orders_api.dart';
@@ -11,10 +20,20 @@ import 'orders_dao.dart';
 /// Pedidos: a interface lê só daqui, e daqui só do banco (princípio I).
 /// A API apenas alimenta o banco.
 class OrdersRepository {
-  OrdersRepository(this._dao, this._api);
+  OrdersRepository(
+    this._dao,
+    this._api,
+    this._queue, {
+    DateTime Function()? clock,
+    String Function()? newId,
+  }) : _clock = clock ?? DateTime.now,
+       _newId = newId ?? const Uuid().v4;
 
   final OrdersDao _dao;
   final OrdersApi _api;
+  final SyncQueueDao _queue;
+  final DateTime Function() _clock;
+  final String Function() _newId;
 
   Stream<List<Order>> watchOrders(String userUuid, int limit) => _dao
       .watchOrders(userUuid, limit)
@@ -62,11 +81,178 @@ class OrdersRepository {
       rethrow;
     }
   }
+
+  /// Cria um rascunho local e a entrada `create` na mesma transação
+  /// (princípio II). Devolve o id local. Lança [OrderValidationException].
+  Future<String> createDraft(AppUser user, OrderDraft draft) async {
+    final customer = _validated(draft);
+    final id = _newId();
+    final now = _clock().toUtc();
+    return _dao.transaction(() async {
+      await _dao.insertOrder(
+        OrdersCompanion.insert(
+          id: id,
+          userUuid: user.uuid,
+          customerUuid: customer.uuid,
+          customerName: customer.name,
+          customerDocument: customer.document,
+          sellerUuid: Value(user.uuid),
+          sellerName: Value(user.name),
+          status: OrderStatus.draft.name,
+          notes: Value(draft.normalizedNotes),
+          totalCents: draft.totalCents,
+          syncStatus: SyncStatus.pending.name,
+          itemsLoaded: const Value(true),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      await _dao.replaceItems(id, _itemRows(id, draft));
+      await _queue.enqueue(
+        orderId: id,
+        userUuid: user.uuid,
+        operation: SyncOperation.create,
+        payload: _payload(customer, draft).encode(),
+        now: now,
+      );
+      return id;
+    });
+  }
+
+  /// Edita cliente, itens e observação de um rascunho, com a fila na mesma
+  /// transação. Lança [OrderValidationException] ou [OrderWriteException].
+  Future<void> updateDraft(
+    AppUser user,
+    String orderId,
+    OrderDraft draft,
+  ) async {
+    final customer = _validated(draft);
+    final now = _clock().toUtc();
+    return _dao.transaction(() async {
+      final row = await _ownedRow(user, orderId);
+      final reason = editBlockedReason(orderFromRow(row));
+      if (reason != null) throw OrderWriteException(reason);
+
+      await _dao.writeOrder(
+        orderId,
+        OrdersCompanion(
+          customerUuid: Value(customer.uuid),
+          customerName: Value(customer.name),
+          customerDocument: Value(customer.document),
+          notes: Value(draft.normalizedNotes),
+          totalCents: Value(draft.totalCents),
+          syncStatus: Value(SyncStatus.pending.name),
+          updatedAt: Value(now),
+        ),
+      );
+      await _dao.replaceItems(orderId, _itemRows(orderId, draft));
+      await _queue.enqueueOrderEdit(
+        orderId: orderId,
+        userUuid: user.uuid,
+        payload: _payload(customer, draft).encode(),
+        now: now,
+      );
+    });
+  }
+
+  /// Muda o status localmente e enfileira `status`, se o perfil pode
+  /// (FR-014). Lança [OrderWriteException].
+  Future<void> changeStatus(AppUser user, String orderId, OrderStatus target) {
+    final now = _clock().toUtc();
+    return _dao.transaction(() async {
+      final row = await _ownedRow(user, orderId);
+      if (row.syncStatus == SyncStatus.conflict.name) {
+        throw const OrderWriteException(
+          'Resolva o conflito deste pedido antes de mudar o status.',
+        );
+      }
+      final current = OrderStatus.fromApi(row.status);
+      if (!allowedTransitions(current, user, row.sellerUuid).contains(target)) {
+        throw OrderWriteException(
+          'Seu perfil não pode mudar este pedido de '
+          '"${current.label}" para "${target.label}".',
+        );
+      }
+
+      await _dao.writeOrder(
+        orderId,
+        OrdersCompanion(
+          status: Value(target.name),
+          syncStatus: Value(SyncStatus.pending.name),
+          updatedAt: Value(now),
+        ),
+      );
+      await _queue.enqueue(
+        orderId: orderId,
+        userUuid: user.uuid,
+        operation: SyncOperation.status,
+        payload: StatusPayload(target.name).encode(),
+        now: now,
+      );
+    });
+  }
+
+  /// Motivo pelo qual o pedido não pode ser editado, ou `null` se pode.
+  static String? editBlockedReason(Order order) {
+    if (order.status != OrderStatus.draft) {
+      return 'Só pedidos em rascunho podem ser editados.';
+    }
+    if (order.syncStatus == SyncStatus.conflict) {
+      return 'Resolva o conflito deste pedido antes de editá-lo.';
+    }
+    if (!order.itemsLoaded) {
+      return 'Os itens deste pedido ainda não foram baixados. '
+          'Conecte-se uma vez para poder editá-lo.';
+    }
+    return null;
+  }
+
+  DraftCustomer _validated(OrderDraft draft) {
+    final errors = validateDraft(draft);
+    if (!errors.isEmpty) throw OrderValidationException(errors);
+    return draft.customer!;
+  }
+
+  Future<OrderRow> _ownedRow(AppUser user, String orderId) async {
+    final row = await _dao.findById(orderId);
+    if (row == null || row.userUuid != user.uuid) {
+      throw const OrderWriteException('Pedido não encontrado no aparelho.');
+    }
+    return row;
+  }
+
+  static List<OrderItemsCompanion> _itemRows(
+    String orderId,
+    OrderDraft draft,
+  ) => [
+    for (final (index, line) in draft.lines.indexed)
+      OrderItemsCompanion.insert(
+        orderId: orderId,
+        position: index + 1,
+        productUuid: line.productUuid,
+        productName: line.productName,
+        quantity: line.quantity,
+        unitPriceCents: line.unitPriceCents,
+        totalCents: line.totalCents,
+      ),
+  ];
+
+  static OrderPayload _payload(DraftCustomer customer, OrderDraft draft) =>
+      OrderPayload(
+        customerUuid: customer.uuid,
+        notes: draft.normalizedNotes,
+        items: [
+          for (final line in draft.lines)
+            (productUuid: line.productUuid, quantity: line.quantity),
+        ],
+      );
 }
 
 final ordersRepositoryProvider = Provider<OrdersRepository>(
   (ref) => OrdersRepository(
     ref.watch(ordersDaoProvider),
     ref.watch(ordersApiProvider),
+    ref.watch(syncQueueDaoProvider),
+    clock: ref.watch(clockProvider),
   ),
 );

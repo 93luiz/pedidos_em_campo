@@ -164,6 +164,20 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
         return true;
       });
 
+  Future<void> insertOrder(OrdersCompanion order) => into(orders).insert(order);
+
+  Future<void> writeOrder(String id, OrdersCompanion changes) =>
+      (update(orders)..where((o) => o.id.equals(id))).write(changes);
+
+  /// Troca todos os itens do pedido.
+  Future<void> replaceItems(
+    String orderId,
+    List<OrderItemsCompanion> items,
+  ) async {
+    await _deleteItems(orderId);
+    await batch((batch) => batch.insertAll(orderItems, items));
+  }
+
   /// Remove um pedido sincronizado (excluído no servidor); itens vão junto.
   Future<void> deleteSyncedOrder(String id) => (delete(
     orders,

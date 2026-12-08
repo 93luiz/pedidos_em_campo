@@ -143,21 +143,21 @@ implementação e confirme que falha.
 
 ### Testes da US3
 
-- [ ] T051 [P] [US3] Testar escrita do `OrdersRepository` em `test/features/orders/orders_repository_write_test.dart` (`R5: criar grava pedido, itens e fila na mesma transação`, `R5: falha ao enfileirar desfaz o pedido`, `R4: editar create não tentado reescreve o payload`, `R4: editar update já tentado cria nova entrada`, `R4: mudar status enfileira status e marca pending`, `R4: editar pedido fora de draft é recusado`, `R5: pedido sem itens baixados não pode ser editado`)
-- [ ] T052 [P] [US3] Testar `OrderFormNotifier` em `test/features/orders/order_form_notifier_test.dart` (`R4: sem cliente não salva`, `R4: sem itens ou com 101 itens não salva`, `R4: quantidade 0 ou 10000 não salva`, `R4: observação com 1001 caracteres não salva`, `R4: total estimado com preços locais`, `R4: produto inativo não pode ser adicionado`)
-- [ ] T053 [P] [US3] Testar `allowedTransitions` em `test/features/orders/order_status_test.dart` (`R4: vendedor dono só envia rascunho`, `R4: só admin fatura enviado`, `R4: faturado não tem transições`)
+- [X] T051 [P] [US3] Testar escrita do `OrdersRepository` em `test/features/orders/orders_repository_write_test.dart` (`R5: criar grava pedido, itens e fila na mesma transação`, `R5: falha ao enfileirar desfaz o pedido`, `R4: editar create não tentado reescreve o payload`, `R4: editar update já tentado cria nova entrada`, `R4: mudar status enfileira status e marca pending`, `R4: editar pedido fora de draft é recusado`, `R5: pedido sem itens baixados não pode ser editado`)
+- [X] T052 [P] [US3] Testar `OrderFormNotifier` em `test/features/orders/order_form_notifier_test.dart` (`R4: sem cliente não salva`, `R4: sem itens ou com 101 itens não salva`, `R4: quantidade 0 ou 10000 não salva`, `R4: observação com 1001 caracteres não salva`, `R4: total estimado com preços locais`, `R4: produto inativo não pode ser adicionado`)
+- [X] T053 [P] [US3] Testar `allowedTransitions` em `test/features/orders/order_status_test.dart` (`R4: vendedor dono só envia rascunho`, `R4: só admin fatura enviado`, `R4: faturado não tem transições`)
 
 ### Implementação da US3
 
-- [ ] T054 [US3] Criar `SyncOperation` e payloads de `contracts/sync-queue.md` (data-model.md `sync_queue.operation`, `sync_queue.payload`) em `lib/features/sync/domain/sync_operation.dart`
-- [ ] T055 [US3] Estender `SyncQueueDao` com `enqueue`, `lastEntryFor(orderId)` e `replacePayload` (regra de coalescência usando data-model.md `sync_queue.attempts`) em `lib/features/sync/data/sync_queue_dao.dart`
-- [ ] T056 [US3] Implementar `OrdersRepository.createDraft`, `updateDraft` e `changeStatus` em `db.transaction`, com id local uuid v4, nome e preço do produto gravados nos itens e regras de produtor de `contracts/sync-queue.md`, em `lib/features/orders/data/orders_repository.dart`
-- [ ] T057 [US3] Implementar `allowedTransitions(status, user, sellerUuid)` (FR-014) em `lib/features/orders/domain/order_status.dart`
-- [ ] T058 [US3] Criar `OrderFormNotifier` (família por id local ou novo; cliente, itens, observação, erros por campo validando data-model.md `order_items.quantity`, `orders.notes`, limites de 1 a 100 itens; total estimado; `save`) em `lib/features/orders/presentation/order_form_notifier.dart`
-- [ ] T059 [P] [US3] Criar `CustomerPicker` (busca local, carregando/erro/vazio) em `lib/features/customers/presentation/customer_picker.dart`
-- [ ] T060 [P] [US3] Criar `ProductPicker` (só ativos, busca local, carregando/erro/vazio) em `lib/features/products/presentation/product_picker.dart`
-- [ ] T061 [US3] Criar `OrderFormPage` (rotas `/pedidos/novo` e `/pedidos/:id/editar`, carregando/erro ao abrir pedido existente, erros por campo, total "estimado") em `lib/features/orders/presentation/order_form_page.dart`
-- [ ] T062 [US3] Adicionar ao detalhe "Editar" (só `draft` com data-model.md `orders.items_loaded` verdadeiro; senão explica que precisa de conexão uma vez) e os botões de transição de `allowedTransitions` em `lib/features/orders/presentation/order_detail_page.dart`
+- [X] T054 [US3] Criar `SyncOperation` e payloads de `contracts/sync-queue.md` (data-model.md `sync_queue.operation`, `sync_queue.payload`) em `lib/features/sync/domain/sync_operation.dart`
+- [X] T055 [US3] Estender `SyncQueueDao` com `enqueue`, `lastEntryFor(orderId)` e `replacePayload` (regra de coalescência usando data-model.md `sync_queue.attempts`) em `lib/features/sync/data/sync_queue_dao.dart`
+- [X] T056 [US3] Implementar `OrdersRepository.createDraft`, `updateDraft` e `changeStatus` em `db.transaction`, com id local uuid v4, nome e preço do produto gravados nos itens e regras de produtor de `contracts/sync-queue.md`, em `lib/features/orders/data/orders_repository.dart`
+- [X] T057 [US3] Implementar `allowedTransitions(status, user, sellerUuid)` (FR-014) em `lib/features/orders/domain/order_status.dart`
+- [X] T058 [US3] Criar `OrderFormNotifier` (família por id local ou novo; cliente, itens, observação, erros por campo validando data-model.md `order_items.quantity`, `orders.notes`, limites de 1 a 100 itens; total estimado; `save`) em `lib/features/orders/presentation/order_form_notifier.dart`
+- [X] T059 [P] [US3] Criar `CustomerPicker` (busca local, carregando/erro/vazio) em `lib/features/customers/presentation/customer_picker.dart`
+- [X] T060 [P] [US3] Criar `ProductPicker` (só ativos, busca local, carregando/erro/vazio) em `lib/features/products/presentation/product_picker.dart`
+- [X] T061 [US3] Criar `OrderFormPage` (rotas `/pedidos/novo` e `/pedidos/:id/editar`, carregando/erro ao abrir pedido existente, erros por campo, total "estimado") em `lib/features/orders/presentation/order_form_page.dart`
+- [X] T062 [US3] Adicionar ao detalhe "Editar" (só `draft` com data-model.md `orders.items_loaded` verdadeiro; senão explica que precisa de conexão uma vez) e os botões de transição de `allowedTransitions` em `lib/features/orders/presentation/order_detail_page.dart`
 
 **Checkpoint**: US1–US3 completas offline (MVP P1); commit `feat: criar, editar e mudar status offline`.
 
