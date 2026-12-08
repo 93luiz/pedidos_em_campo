@@ -258,7 +258,7 @@ respondendo por um adapter falso.
 | `OrdersRepository` | `features/orders/orders_repository_{read,write,sync_error,conflict}_test.dart` | transação pedido + fila (rollback), coalescência, página não sobrescreve pendente, varredura por janela, corrigir/descartar, as duas escolhas do conflito |
 | Notifiers | `orders_list_notifier_test.dart`, `order_form_notifier_test.dart`, `session_notifier_test.dart` | banco antes da API, fim da paginação, erro de página com nova tentativa, offline; validações do formulário; login, 429, expiração |
 | Rede e sessão | `core/network/interceptors_test.dart`, `features/auth/auth_repository_test.dart` | headers, 401 do login × 401 das demais rotas, mapeamento de erros, sessão vencida no boot |
-| Outros | `backoff`, `order_status`, `redirect`, `money`, `catalog_repository`, `app_database`, `order_form_page` | |
+| Outros | `backoff`, `sync_trigger`, `order_status`, `redirect`, `money`, `catalog_repository`, `app_database`, `order_form_page` | |
 
 **Fora dos testes automatizados:** a maior parte das telas (só o formulário tem teste de widget;
 um teste da tela de conflito travava com o drift dentro do ambiente de widgets e foi removido) e
@@ -317,10 +317,15 @@ programador e escolhi um método que deixasse esse trabalho visível e verificá
 
 **Por que spec-driven development, e não vibe-coding.** Com o Spec Kit, nenhum código é escrito
 antes de a especificação, o plano e as tarefas estarem definidos e aprovados. Isso exige saber
-exatamente o que se quer construir, como se o trabalho fosse feito à mão: as regras de negócio, o
-contrato da API, as decisões de arquitetura e os critérios de aceite vêm primeiro, e a IA executa
-dentro desses limites. O resultado é revisável em cada etapa, em vez de um código gerado por
-tentativa e erro.
+exatamente o que (e como) se quer construir, como se o trabalho fosse feito à mão: as regras de
+negócio, o contrato da API, as decisões de arquitetura e os critérios de aceite vêm primeiro, e a
+IA executa dentro desses limites. O resultado é revisável em cada etapa, em vez de um código
+gerado por tentativa e erro.
+
+Considero o método adequado porque ele exige o mesmo domínio de quem construiria o sistema à mão:
+a IA acelera a execução, mas não substitui saber o que fazer e por quê. Ao mesmo tempo, mostra
+que sei trabalhar com IA de forma estruturada e planejada, com verificação de qualidade em cada
+etapa.
 
 Cada etapa está versionada em `specs/001-pedidos-offline/` e no histórico do git:
 
@@ -337,5 +342,6 @@ Cada etapa está versionada em `specs/001-pedidos-offline/` e no histórico do g
    implementação (ex.: backoff de falha de rede), a especificação foi atualizada antes do código.
 
 As decisões de produto e de arquitetura, o escopo e as validações foram conduzidos e aprovados por
-mim ao longo do processo, incluindo o teste manual que revelou e levou à correção de dois
-problemas de sincronização.
+mim ao longo do processo. A arquitetura foi definida e ajustada nas etapas de planejamento, antes
+do código; as poucas mudanças de comportamento durante a implementação, como as duas correções de
+sincronização reveladas pelo teste manual, passaram antes pela especificação.
