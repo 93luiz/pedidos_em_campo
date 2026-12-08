@@ -273,9 +273,27 @@ login, lista offline e paginada, criar/editar/enviar em modo avião, envio autom
 reconectar, conflito (as duas escolhas e o caso só "usar a do servidor"), sessão expirada com
 pendências, recusa por produto desativado, perfil admin e desempenho com 100+ pedidos.
 
+Executado no **Simulador iOS**, com a perda de rede simulada desligando o Wi-Fi do Mac.
+
 | # | Cenário | Resultado |
 |---|---|---|
-| 1–12 | Ver quickstart.md | Execução no emulador pendente de registro |
+| 1 | Entrar como vendedor; reabrir offline entra direto | ✅ |
+| 2 | Senha errada repetida; mensagem e espera do 429 | ✅ |
+| 3 | Offline: abrir a lista e rolar até o fim | ✅ |
+| 4 | Online: rolar até o fim, nova página, para sem erro | ✅ |
+| 5 | Offline: criar, editar e enviar; "pendente" e total "estimado" após fechar o app | ✅ |
+| 6 | Reconectar sem tocar no app; vira "sincronizado" | ✅ |
+| 7 | Conflito (pedido alterado no servidor): as duas escolhas | ✅ |
+| 8 | Conflito com pedido já fora de rascunho no servidor: só "usar a do servidor" | ✅ |
+| 9 | Sessão expirada com pendências: login com motivo, nada perdido, envio após entrar | ✅ |
+| 10 | Produto desativado no servidor: pedido mostra o motivo, os outros sincronizam | ✅ |
+| 11 | Admin vê todos os pedidos e fatura | ✅ |
+| 12 | 100+ pedidos, lista em ≤ 1 s offline (build `--profile`) | Não executado |
+
+O teste no simulador revelou dois problemas, corrigidos antes deste registro: o envio dependia
+do aviso de conectividade (que no simulador fica preso em "sem rede") e uma falha de rede longa
+podia esperar até 5 min. O cenário 12 não foi executado: o modo `--profile` não roda no
+simulador, e a medição precisa de um aparelho ou do emulador Android.
 
 ## Limitações e próximos passos
 

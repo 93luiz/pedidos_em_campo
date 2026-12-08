@@ -219,7 +219,7 @@ implementação e confirme que falha.
 - [X] T080 [P] Escrever `README.md`: como rodar (link para quickstart.md e `env.json.dist`), arquitetura (camadas, providers, fluxo da fila), decisões e trade-offs (chave embutida no binário, coalescência, varredura por janela, migração v1→v2), interpretações de research.md §13 e declaração de uso de IA
 - [X] T081 Revisar o código: nenhum `print`, TODO ou código morto (`grep -rnE "print\(|TODO" lib test`); nenhum segredo no histórico (`git log -p | grep -iE "api_key|access_token|cpf"`); `const` onde possível
 - [X] T082 Rodar `dart format .`, `flutter analyze` (zero avisos) e `flutter test` (todos passando)
-- [ ] T083 Executar os cenários 1–12 de quickstart.md (o 12 mede SC-005) em emulador, incluindo modo avião, e registrar o resultado no README
+- [ ] T083 Executar os cenários 1–12 de quickstart.md (o 12 mede SC-005) em emulador, incluindo modo avião, e registrar o resultado no README — 1–11 ✅ no Simulador iOS; 12 pendente (exige build `--profile` em aparelho ou emulador Android)
 - [X] T084 Marcar o checklist de entrega e os requisitos R1–R12 em `REQUISITOS.md`
 
 ---
