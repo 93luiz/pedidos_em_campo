@@ -44,18 +44,18 @@ cadastrar clientes e produtos → login → criar pedidos.
 
 ## Obrigatórios
 
-- [ ] **R1** Login do usuário do app, com token e API key armazenados de forma segura
-- [ ] **R2** Token expirado (401): voltar ao login sem perder dados locais nem a fila de pendências
-- [ ] **R3** Lista paginada (scroll infinito) com estados de carregamento, erro e lista vazia
-- [ ] **R4** Criar, editar e mudar o status do pedido (cliente, itens e observação)
-- [ ] **R5** Funcionar offline: lista vem do SQLite; criar/editar sem internet salva localmente
-- [ ] **R6** Fila de sincronização: ao voltar a conexão, pendências enviadas automaticamente
-- [ ] **R7** Indicador por pedido: sincronizado · pendente · conflito
-- [ ] **R8** Tratar o 409: usuário escolhe entre "manter a minha" ou "usar a do servidor"
-- [ ] **R9** Riverpod para estado e injeção de dependência
-- [ ] **R10** Banco com pelo menos 2 versões de migration
-- [ ] **R11** Testes unitários de pelo menos 1 Notifier e 1 Repository
-- [ ] **R12** README: como rodar, arquitetura e decisões/trade-offs
+- [x] **R1** Login do usuário do app, com token e API key armazenados de forma segura
+- [x] **R2** Token expirado (401): voltar ao login sem perder dados locais nem a fila de pendências
+- [x] **R3** Lista paginada (scroll infinito) com estados de carregamento, erro e lista vazia
+- [x] **R4** Criar, editar e mudar o status do pedido (cliente, itens e observação)
+- [x] **R5** Funcionar offline: lista vem do SQLite; criar/editar sem internet salva localmente
+- [x] **R6** Fila de sincronização: ao voltar a conexão, pendências enviadas automaticamente
+- [x] **R7** Indicador por pedido: sincronizado · pendente · conflito
+- [x] **R8** Tratar o 409: usuário escolhe entre "manter a minha" ou "usar a do servidor"
+- [x] **R9** Riverpod para estado e injeção de dependência
+- [x] **R10** Banco com pelo menos 2 versões de migration
+- [x] **R11** Testes unitários de pelo menos 1 Notifier e 1 Repository
+- [x] **R12** README: como rodar, arquitetura e decisões/trade-offs
 
 ## Onde cada requisito entra no Spec Kit
 
@@ -71,13 +71,13 @@ cadastrar clientes e produtos → login → criar pedidos.
 
 ## A confirmar no Swagger (resolvido no `/speckit.clarify`)
 
-- [ ] Campos do pedido (cliente, itens, observação, status, total?) e valores de `status`
-- [ ] Paginação de `GET /orders` (page/per_page? cursor?) e formato da resposta
-- [ ] O que dispara o `409` e o que o corpo traz
-- [ ] Como reenviar "manter a minha" (versão atualizada? header? PUT direto?)
-- [ ] Se o `uuid` do pedido pode ser gerado no cliente (essencial para criar offline)
-- [ ] Se clientes e produtos têm paginação
-- [ ] Tempo de vida do token do usuário e se há refresh
+- [x] Campos do pedido (cliente, itens, observação, status, total?) e valores de `status`
+- [x] Paginação de `GET /orders` (page/per_page? cursor?) e formato da resposta
+- [x] O que dispara o `409` e o que o corpo traz
+- [x] Como reenviar "manter a minha" (versão atualizada? header? PUT direto?)
+- [x] Se o `uuid` do pedido pode ser gerado no cliente (essencial para criar offline)
+- [x] Se clientes e produtos têm paginação
+- [x] Tempo de vida do token do usuário e se há refresh
 
 ## Fora de escopo (decidido conscientemente)
 
@@ -87,10 +87,10 @@ cadastrar clientes e produtos → login → criar pedidos.
 
 ## Checklist de entrega
 
-- [ ] `flutter analyze` sem avisos
-- [ ] `flutter test` passando
+- [x] `flutter analyze` sem avisos
+- [x] `flutter test` passando
 - [ ] Fluxo completo testado em emulador/dispositivo, **incluindo modo avião**
-- [ ] Nenhuma API key, senha ou token versionado (conferir histórico do git)
-- [ ] README preenchido (como rodar, onde configurar a API key, decisões, interpretações)
-- [ ] Sem `print`, código morto ou arquivos sobrando
-- [ ] Commits organizados
+- [x] Nenhuma API key, senha ou token versionado (conferir histórico do git)
+- [x] README preenchido (como rodar, onde configurar a API key, decisões, interpretações)
+- [x] Sem `print`, código morto ou arquivos sobrando
+- [x] Commits organizados
